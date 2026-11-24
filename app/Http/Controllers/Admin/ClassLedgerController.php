@@ -69,7 +69,7 @@ class ClassLedgerController extends Controller
             // Header Dokumen
             fputcsv($handle, ['BUKU LEGER NILAI PESERTA DIDIK']);
             fputcsv($handle, ['Madrasah', data_get($ledgerData, 'school.name', 'Madrasah Ibtidaiyah')]);
-            fputcsv($handle, ['Kelas', data_get($ledgerData, 'schoolClass.name')]);
+            fputcsv($handle, ['Kelas', data_get($ledgerData, 'schoolClass.display_name')]);
             fputcsv($handle, ['Semester', data_get($ledgerData, 'semester.name').' ('.data_get($ledgerData, 'semester.academicYear.name').')']);
             fputcsv($handle, ['Wali Kelas', data_get($ledgerData, 'teacher.teacher_name', '-')]);
             fputcsv($handle, []); // Baris kosong

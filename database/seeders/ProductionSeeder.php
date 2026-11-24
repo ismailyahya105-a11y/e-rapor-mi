@@ -20,13 +20,16 @@ class ProductionSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Super Administrator Bersih
+        // 1. Akun Super Administrator Bersih (dapat disesuaikan lewat ENV)
+        $adminEmail = env('ADMIN_EMAIL', 'admin@raportku.id');
+        $adminPassword = env('ADMIN_PASSWORD', 'Password123!');
+
         User::query()->firstOrCreate(
-            ['email' => 'admin@raportku.id'],
+            ['email' => $adminEmail],
             [
-                'name' => 'Administrator Madrasah',
+                'name' => env('ADMIN_NAME', 'Administrator Madrasah'),
                 'role' => 'admin',
-                'password' => Hash::make('Password123!'),
+                'password' => Hash::make($adminPassword),
             ]
         );
 
@@ -64,10 +67,10 @@ class ProductionSeeder extends Seeder
 
         $semGanjil->activate();
 
-        // 4. Master Rombel Kelas 1A s.d. 6A
+        // 4. Master Kelas 1 s.d. 6
         foreach (range(1, 6) as $grade) {
             SchoolClass::query()->firstOrCreate(
-                ['academic_year_id' => $year->id, 'name' => "{$grade}A"],
+                ['academic_year_id' => $year->id, 'name' => (string) $grade],
                 ['grade_level' => $grade]
             );
         }

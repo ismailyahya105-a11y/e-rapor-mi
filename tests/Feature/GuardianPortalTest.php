@@ -16,7 +16,7 @@ beforeEach(function (): void {
 
     $this->year = AcademicYear::factory()->create(['name' => '2025/2026', 'is_active' => true]);
     $this->semester = Semester::factory()->create(['academic_year_id' => $this->year->id, 'name' => 'Ganjil', 'is_active' => true]);
-    $this->class = SchoolClass::factory()->create(['academic_year_id' => $this->year->id, 'name' => '4A', 'grade_level' => 4]);
+    $this->class = SchoolClass::factory()->create(['academic_year_id' => $this->year->id, 'name' => '4', 'grade_level' => 4]);
 });
 
 it('allows admin to create a wali account and link with a student', function (): void {
@@ -93,7 +93,7 @@ it('shows linked children and their active class on the wali portal dashboard', 
         ->get(route('wali.dashboard'))
         ->assertOk()
         ->assertSee('Ahmad Faiz Al-Faruq')
-        ->assertSee('Kelas 4A');
+        ->assertSee('Kelas 4');
 });
 
 it('displays friendly empty state on wali dashboard when no children are linked', function (): void {

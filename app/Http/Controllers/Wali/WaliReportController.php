@@ -48,7 +48,9 @@ class WaliReportController extends Controller
     {
         Gate::authorize('download', $reportPublication);
 
-        abort_unless(Storage::exists($reportPublication->pdf_path), 404, 'File dokumen rapor tidak ditemukan di server.');
+        $reportsDisk = config('filesystems.reports_disk', 'local');
+
+        abort_unless(Storage::disk($reportsDisk)->exists($reportPublication->pdf_path), 404, 'File dokumen rapor tidak ditemukan di server.');
 
         // Catat audit log unduhan resmi
         ReportAccessLog::create([
@@ -62,6 +64,6 @@ class WaliReportController extends Controller
 
         $fileName = 'rapor-'.$reportPublication->student->nis.'-'.Str::slug($reportPublication->semester->name).'.pdf';
 
-        return Storage::download($reportPublication->pdf_path, $fileName);
+        return Storage::disk($reportsDisk)->download($reportPublication->pdf_path, $fileName);
     }
 }

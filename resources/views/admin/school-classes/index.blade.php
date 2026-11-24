@@ -7,9 +7,9 @@
         <!-- Header -->
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Rombongan Belajar</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Master Data</p>
                 <h1 class="text-2xl font-black tracking-tight text-emerald-950 sm:text-3xl">Kelola Kelas Madrasah</h1>
-                <p class="text-sm text-emerald-900/60 mt-1">Kelola kelas tingkat 1 sampai 6 beserta rombel (misalnya 1A, 4B, dsb.) per tahun ajaran.</p>
+                <p class="text-sm text-emerald-900/60 mt-1">Kelola kelas tingkat 1 sampai 6 (Kelas 1 s.d. Kelas 6) per tahun ajaran.</p>
             </div>
         </div>
 
@@ -18,7 +18,7 @@
             <div class="lg:col-span-1">
                 <div class="rounded-3xl border border-emerald-950/10 bg-white p-6 shadow-sm sticky top-24">
                     <h2 class="text-lg font-bold text-emerald-950">Tambah Kelas Baru</h2>
-                    <p class="text-xs text-emerald-900/60 mt-1">Masukkan tingkat dan nama rombel yang sesuai.</p>
+                    <p class="text-xs text-emerald-900/60 mt-1">Pilih tingkat kelas yang sesuai (Kelas 1–6).</p>
 
                     <form method="POST" action="{{ route('admin.school-classes.store') }}" class="mt-5 space-y-4">
                         @csrf
@@ -47,7 +47,7 @@
                                     required>
                                 @for ($i = 1; $i <= 6; $i++)
                                     <option value="{{ $i }}" {{ old('grade_level') == $i ? 'selected' : '' }}>
-                                        Tingkat {{ $i }} (Kelas {{ $i }})
+                                        Kelas {{ $i }}
                                     </option>
                                 @endfor
                             </select>
@@ -57,14 +57,14 @@
                         </div>
 
                         <div>
-                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-emerald-900/70">Nama Rombel / Kelas</label>
+                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-emerald-900/70">Nama Kelas</label>
                             <input type="text"
                                    id="name"
                                    name="name"
                                    value="{{ old('name') }}"
-                                   placeholder="Contoh: 1A, 4B, atau 6 Abu Bakar"
-                                   class="mt-1.5 w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 @error('name') border-rose-400 @enderror"
-                                   required>
+                                   placeholder="Contoh: 1, 2, ... atau Kelas 1"
+                                   class="mt-1.5 w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 @error('name') border-rose-400 @enderror">
+                            <p class="mt-1 text-[11px] text-emerald-900/60">Bila dikosongkan, nama otomatis mengikuti tingkat kelas yang dipilih.</p>
                             @error('name')
                                 <p class="mt-1 text-xs text-rose-600 font-semibold">{{ $message }}</p>
                             @enderror
@@ -99,7 +99,7 @@
                             <select name="grade_level" onchange="this.form.submit()" class="mt-1 w-full rounded-xl border border-emerald-200 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                                 <option value="">Semua Tingkat (1–6)</option>
                                 @for ($i = 1; $i <= 6; $i++)
-                                    <option value="{{ $i }}" {{ $selectedGrade == $i ? 'selected' : '' }}>Tingkat {{ $i }}</option>
+                                    <option value="{{ $i }}" {{ $selectedGrade == $i ? 'selected' : '' }}>Kelas {{ $i }}</option>
                                 @endfor
                             </select>
                         </div>
@@ -143,7 +143,7 @@
                                             </span>
                                         </td>
                                         <td class="px-4 py-3 font-bold text-emerald-950">
-                                            Kelas {{ $class->name }}
+                                            {{ $class->display_name }}
                                         </td>
                                         <td class="px-4 py-3 text-emerald-900/70 font-medium">
                                             {{ $class->academicYear?->name ?? '-' }}
@@ -166,7 +166,7 @@
                                                         Ubah
                                                     </summary>
                                                     <div class="absolute right-0 top-8 z-30 w-72 rounded-2xl border border-emerald-950/10 bg-white p-4 shadow-xl">
-                                                        <h4 class="text-xs font-bold uppercase text-emerald-950">Edit Kelas {{ $class->name }}</h4>
+                                                        <h4 class="text-xs font-bold uppercase text-emerald-950">Edit {{ $class->display_name }}</h4>
                                                         <form method="POST" action="{{ route('admin.school-classes.update', $class) }}" class="mt-3 space-y-3">
                                                             @csrf
                                                             @method('PUT')
@@ -175,13 +175,13 @@
                                                                 <label class="block text-[10px] font-bold uppercase text-emerald-900/60">Tingkat (1–6)</label>
                                                                 <select name="grade_level" class="mt-1 w-full rounded-lg border border-emerald-200 px-2 py-1.5 text-xs font-medium">
                                                                     @for ($i = 1; $i <= 6; $i++)
-                                                                        <option value="{{ $i }}" {{ $class->grade_level == $i ? 'selected' : '' }}>Tingkat {{ $i }}</option>
+                                                                        <option value="{{ $i }}" {{ $class->grade_level == $i ? 'selected' : '' }}>Kelas {{ $i }}</option>
                                                                     @endfor
                                                                 </select>
                                                             </div>
                                                             <div>
                                                                 <label class="block text-[10px] font-bold uppercase text-emerald-900/60">Nama Kelas</label>
-                                                                <input type="text" name="name" value="{{ $class->name }}" class="mt-1 w-full rounded-lg border border-emerald-200 px-2 py-1.5 text-xs font-medium" required>
+                                                                <input type="text" name="name" value="{{ $class->name }}" placeholder="Contoh: 1, 2, atau Kelas 1" class="mt-1 w-full rounded-lg border border-emerald-200 px-2 py-1.5 text-xs font-medium">
                                                             </div>
                                                             <button type="submit" class="w-full rounded-lg bg-emerald-800 py-1.5 text-xs font-bold text-white hover:bg-emerald-900">
                                                                 Simpan Perubahan
@@ -190,7 +190,7 @@
                                                     </div>
                                                 </details>
 
-                                                <form method="POST" action="{{ route('admin.school-classes.destroy', $class) }}" onsubmit="return confirm('Hapus kelas {{ $class->name }}? Penghapusan akan ditolak bila sudah memiliki riwayat penempatan siswa atau mapel.')">
+                                                <form method="POST" action="{{ route('admin.school-classes.destroy', $class) }}" onsubmit="return confirm('Hapus {{ $class->display_name }}? Penghapusan akan ditolak bila sudah memiliki riwayat penempatan siswa atau mapel.')">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition">

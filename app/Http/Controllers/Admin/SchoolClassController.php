@@ -54,6 +54,13 @@ class SchoolClassController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $gradeLevel = (int) $request->input('grade_level');
+        $rawName = trim((string) $request->input('name'));
+        if ($rawName === '' || preg_match('/^kelas\s*([1-6])$/i', $rawName, $m)) {
+            $rawName = isset($m[1]) ? $m[1] : (string) $gradeLevel;
+        }
+        $request->merge(['name' => $rawName]);
+
         $validated = $request->validate([
             'academic_year_id' => ['required', 'exists:academic_years,id'],
             'grade_level' => ['required', 'integer', 'between:1,6'],
@@ -72,14 +79,21 @@ class SchoolClassController extends Controller
             'name.unique' => 'Nama kelas sudah digunakan pada tahun ajaran ini.',
         ]);
 
-        SchoolClass::query()->create($validated);
+        $class = SchoolClass::query()->create($validated);
 
         return redirect()->route('admin.school-classes.index', ['academic_year_id' => $validated['academic_year_id']])
-            ->with('status', "Kelas {$validated['name']} berhasil ditambahkan.");
+            ->with('status', "{$class->display_name} berhasil ditambahkan.");
     }
 
     public function update(Request $request, SchoolClass $schoolClass): RedirectResponse
     {
+        $gradeLevel = (int) ($request->input('grade_level') ?: $schoolClass->grade_level);
+        $rawName = trim((string) $request->input('name'));
+        if ($rawName === '' || preg_match('/^kelas\s*([1-6])$/i', $rawName, $m)) {
+            $rawName = isset($m[1]) ? $m[1] : (string) $gradeLevel;
+        }
+        $request->merge(['name' => $rawName]);
+
         $validated = $request->validate([
             'academic_year_id' => ['required', 'exists:academic_years,id'],
             'grade_level' => ['required', 'integer', 'between:1,6'],
@@ -103,7 +117,7 @@ class SchoolClassController extends Controller
         $schoolClass->update($validated);
 
         return redirect()->route('admin.school-classes.index', ['academic_year_id' => $validated['academic_year_id']])
-            ->with('status', "Data kelas {$schoolClass->name} berhasil diperbarui.");
+            ->with('status', "Data {$schoolClass->display_name} berhasil diperbarui.");
     }
 
     public function destroy(SchoolClass $schoolClass): RedirectResponse
@@ -116,11 +130,11 @@ class SchoolClassController extends Controller
             return back()->with('error', 'Kelas tidak dapat dihapus karena memiliki riwayat penugasan mata pelajaran.');
         }
 
-        $className = $schoolClass->name;
+        $classLabel = $schoolClass->display_name;
         $academicYearId = $schoolClass->academic_year_id;
         $schoolClass->delete();
 
         return redirect()->route('admin.school-classes.index', ['academic_year_id' => $academicYearId])
-            ->with('status', "Kelas {$className} berhasil dihapus.");
+            ->with('status', "{$classLabel} berhasil dihapus.");
     }
 }

@@ -113,7 +113,7 @@
                                 <div>
                                     <p class="text-xs text-emerald-900/60">Terdaftar di kelas:</p>
                                     <strong class="text-xl font-black text-emerald-950">
-                                        Kelas {{ $currentEnrollment->schoolClass->name }} (Tingkat {{ $currentEnrollment->schoolClass->grade_level }})
+                                        {{ $currentEnrollment->schoolClass->display_name }}
                                     </strong>
                                     @if ($currentEnrollment->notes)
                                         <p class="mt-1 text-xs text-emerald-900/70">Catatan: {{ $currentEnrollment->notes }}</p>
@@ -156,7 +156,7 @@
                                         <td class="px-4 py-3 font-semibold">{{ $enrollment->semester->academicYear->name ?? '-' }}</td>
                                         <td class="px-4 py-3">Semester {{ $enrollment->semester->name ?? '-' }}</td>
                                         <td class="px-4 py-3 font-bold text-emerald-900">
-                                            Kelas {{ $enrollment->schoolClass->name ?? '-' }}
+                                            {{ $enrollment->schoolClass?->display_name ?? '-' }}
                                         </td>
                                         <td class="px-4 py-3 text-xs text-emerald-900/70">{{ $enrollment->notes ?? '-' }}</td>
                                         <td class="px-4 py-3 text-right">

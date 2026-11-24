@@ -67,7 +67,7 @@
                                 @if ($currClass)
                                     <div class="flex items-center justify-between">
                                         <strong class="text-base font-bold text-emerald-950">
-                                            Kelas {{ $currClass->name }} (Tingkat {{ $currClass->grade_level }})
+                                            {{ $currClass->display_name }}
                                         </strong>
                                         <span class="rounded-full bg-emerald-800 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
                                             Aktif

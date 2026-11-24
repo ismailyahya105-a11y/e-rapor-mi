@@ -207,9 +207,9 @@
             <td style="width: 18%; font-weight: bold;">Nama Peserta Didik</td>
             <td style="width: 2%;">:</td>
             <td style="width: 38%;">{{ data_get($snapshot, 'student.name', '-') }}</td>
-            <td style="width: 16%; font-weight: bold;">Kelas / Jenjang</td>
+            <td style="width: 16%; font-weight: bold;">Kelas</td>
             <td style="width: 2%;">:</td>
-            <td style="width: 24%;">{{ data_get($snapshot, 'enrollment.class_name', '-') }} / Kelas {{ data_get($snapshot, 'enrollment.grade_level', '-') }}</td>
+            <td style="width: 24%;">{{ \App\Models\SchoolClass::formatName(data_get($snapshot, 'enrollment.grade_level'), data_get($snapshot, 'enrollment.class_name')) }}</td>
         </tr>
         <tr>
             <td style="font-weight: bold;">NIS / NISN</td>

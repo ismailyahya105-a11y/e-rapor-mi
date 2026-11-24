@@ -68,7 +68,7 @@
                         </div>
                         @if ($currentClass)
                             <span class="rounded-full bg-emerald-800 px-3 py-1 text-xs font-bold text-amber-300">
-                                Kelas {{ $currentClass->name }}
+                                {{ $currentClass->display_name }}
                             </span>
                         @endif
                     </div>
@@ -76,7 +76,7 @@
                     <div class="mt-4 rounded-2xl border border-emerald-100 bg-[#f5fbef] p-4">
                         @if ($currentClass)
                             <p class="text-xs text-emerald-900/70">
-                                Terdaftar pada rombel <strong>Kelas {{ $currentClass->name }} (Tingkat {{ $currentClass->grade_level }})</strong>.
+                                Terdaftar pada <strong>{{ $currentClass->display_name }}</strong>.
                                 Persiapan rapor dan penilaian sedang dikelola oleh dewan guru.
                             </p>
                         @else
@@ -185,7 +185,7 @@
                                     <tr class="hover:bg-emerald-50/40">
                                         <td class="px-4 py-3 font-semibold">{{ $enr->semester->academicYear->name ?? '-' }}</td>
                                         <td class="px-4 py-3">Semester {{ $enr->semester->name ?? '-' }}</td>
-                                        <td class="px-4 py-3 font-bold text-emerald-900">Kelas {{ $enr->schoolClass->name ?? '-' }}</td>
+                                        <td class="px-4 py-3 font-bold text-emerald-900">{{ $enr->schoolClass?->display_name ?? '-' }}</td>
                                         <td class="px-4 py-3 text-right">
                                             @if ($enr->semester?->is_active)
                                                 <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">

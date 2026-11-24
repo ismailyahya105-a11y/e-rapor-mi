@@ -167,12 +167,15 @@ it('cleans up the generated PDF file from storage when saving publication fails'
     $data = createReadyDraft();
 
     $deletedPaths = [];
-    Storage::shouldReceive('put')->andReturnTrue();
-    Storage::shouldReceive('delete')->andReturnUsing(function ($path) use (&$deletedPaths) {
+    $reportsDisk = config('filesystems.reports_disk', 'local');
+    $diskMock = Mockery::mock();
+    $diskMock->shouldReceive('put')->andReturnTrue();
+    $diskMock->shouldReceive('delete')->andReturnUsing(function ($path) use (&$deletedPaths) {
         $deletedPaths[] = $path;
 
         return true;
     });
+    Storage::shouldReceive('disk')->with($reportsDisk)->andReturn($diskMock);
 
     // Make ReportPublication::create throw exception inside transaction
     ReportPublication::creating(function () {

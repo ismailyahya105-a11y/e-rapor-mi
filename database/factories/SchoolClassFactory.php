@@ -16,12 +16,11 @@ class SchoolClassFactory extends Factory
     public function definition(): array
     {
         $grade = fake()->numberBetween(1, 6);
-        $section = fake()->randomElement(['A', 'B', 'C']);
 
         return [
             'academic_year_id' => AcademicYear::factory(),
             'grade_level' => $grade,
-            'name' => "{$grade}{$section}",
+            'name' => (string) $grade,
         ];
     }
 }

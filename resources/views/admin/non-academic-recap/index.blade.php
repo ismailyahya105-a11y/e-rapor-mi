@@ -47,7 +47,7 @@
                             class="mt-1.5 w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm font-semibold text-emerald-950 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         @forelse ($availableClasses as $c)
                             <option value="{{ $c->id }}" {{ $selectedClass && $selectedClass->id === $c->id ? 'selected' : '' }}>
-                                Kelas {{ $c->name }} (Tingkat {{ $c->grade_level }})
+                                {{ $c->display_name }}
                             </option>
                         @empty
                             <option value="">Belum ada kelas</option>
@@ -90,7 +90,7 @@
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-emerald-100">
                     <div>
                         <h3 class="text-lg font-black text-emerald-950">
-                            Lembar Rekap Nonakademik — Kelas {{ $selectedClass->name }}
+                            Lembar Rekap Nonakademik — {{ $selectedClass->display_name }}
                         </h3>
                         <p class="text-xs text-emerald-900/60 mt-0.5">
                             {{ $selectedSemester->academicYear?->name }} • Semester {{ $selectedSemester->term }} • {{ $recapList->count() }} Siswa

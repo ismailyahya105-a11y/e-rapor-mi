@@ -80,7 +80,7 @@ class StudentController extends Controller
 
         $student = Student::query()->create($validated);
 
-        return redirect()->route('admin.students.show', $student)
+        return redirect()->route('admin.students.index')
             ->with('status', "Data siswa {$student->name} berhasil ditambahkan.");
     }
 

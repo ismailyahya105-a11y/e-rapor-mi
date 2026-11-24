@@ -124,7 +124,7 @@
         <tr>
             <td style="width: 12%; font-weight: bold;">Buku Leger Nilai</td>
             <td style="width: 2%;">:</td>
-            <td style="width: 36%;">Kelas {{ data_get($ledgerData, 'schoolClass.name') }} (Tingkat {{ data_get($ledgerData, 'schoolClass.grade_level') }})</td>
+            <td style="width: 36%;">{{ data_get($ledgerData, 'schoolClass.display_name') }}</td>
             <td style="width: 12%; font-weight: bold;">Tahun Ajaran</td>
             <td style="width: 2%;">:</td>
             <td style="width: 36%;">{{ data_get($ledgerData, 'semester.academicYear.name') }}</td>

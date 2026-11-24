@@ -9,7 +9,7 @@
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Penerbitan Rapor</p>
             <h1 class="text-2xl font-black tracking-tight text-emerald-950 sm:text-3xl">Rapor Draf — {{ $student->name }}</h1>
             <p class="text-sm text-emerald-900/60 mt-1">
-                NIS: {{ $student->nis }} • Kelas: {{ $enrollment->schoolClass->name }} • Semester: {{ $semester->name }}
+                NIS: {{ $student->nis }} • {{ $enrollment->schoolClass->display_name }} • Semester: {{ $semester->name }}
             </p>
         </div>
         <a href="{{ route('admin.report-drafts.index') }}" class="text-xs font-bold text-emerald-700 hover:underline self-start sm:self-auto">

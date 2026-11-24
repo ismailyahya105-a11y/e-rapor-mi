@@ -55,7 +55,7 @@
                             class="mt-1.5 w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm font-semibold text-emerald-950 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         @forelse ($availableClasses as $c)
                             <option value="{{ $c->id }}" {{ $selectedClass && $selectedClass->id === $c->id ? 'selected' : '' }}>
-                                Kelas {{ $c->name }} (Tingkat {{ $c->grade_level }})
+                                {{ $c->display_name }}
                             </option>
                         @empty
                             <option value="">Belum ada kelas untuk semester ini</option>
@@ -113,7 +113,7 @@
                 <span class="text-3xl">⚠️</span>
                 <h3 class="mt-2 text-base font-bold">Mata Pelajaran Belum Ditugaskan</h3>
                 <p class="mt-1 text-xs text-amber-900/80">
-                    Mata pelajaran <strong>{{ $selectedSubject->name }}</strong> belum ditugaskan ke <strong>Kelas {{ $selectedClass->name }}</strong> pada semester ini.
+                    Mata pelajaran <strong>{{ $selectedSubject->name }}</strong> belum ditugaskan ke <strong>{{ $selectedClass->display_name }}</strong> pada semester ini.
                 </p>
                 <div class="mt-4">
                     <a href="{{ route('admin.subject-assignments.index') }}" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900">
@@ -163,7 +163,7 @@
                         <div>
                             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Lembar Penilaian</span>
                             <h2 class="text-xl font-black text-emerald-950">
-                                [{{ $selectedSubject->code }}] {{ $selectedSubject->name }} — Kelas {{ $selectedClass->name }}
+                                [{{ $selectedSubject->code }}] {{ $selectedSubject->name }} — {{ $selectedClass->display_name }}
                             </h2>
                             <p class="text-xs text-emerald-900/60 mt-0.5">
                                 {{ $selectedSemester->academicYear?->name }} • Semester {{ $selectedSemester->term }} • {{ $students->count() }} Siswa Terdaftar
@@ -179,7 +179,7 @@
 
                     @if ($students->isEmpty())
                         <div class="py-12 text-center text-sm text-emerald-900/50">
-                            Tidak ada siswa yang terdaftar di Kelas {{ $selectedClass->name }} untuk semester ini.
+                            Tidak ada siswa yang terdaftar di {{ $selectedClass->display_name }} untuk semester ini.
                         </div>
                     @else
                         <!-- Tabel Input Nilai -->

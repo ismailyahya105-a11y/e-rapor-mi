@@ -7,10 +7,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#f5fbef] text-emerald-950 antialiased font-sans">
-    <div class="min-h-screen md:grid md:grid-cols-[17rem_1fr]">
+    @php $isAdmin = $isAdmin ?? (auth()->user()?->isAdmin() ?? false); @endphp
+    <div class="min-h-screen lg:h-screen lg:h-dvh lg:overflow-hidden lg:grid lg:grid-cols-[16rem_1fr] xl:grid-cols-[17rem_1fr] print:!h-auto print:!overflow-visible print:!block">
         <!-- Sidebar Desktop -->
-        <aside class="hidden bg-emerald-950 p-6 text-white md:flex md:flex-col border-r border-emerald-900/40">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 text-white no-underline">
+        <aside class="hidden bg-emerald-950 p-6 text-white lg:flex lg:flex-col lg:h-full lg:overflow-y-auto overscroll-y-contain border-r border-emerald-900/40 print:!hidden">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 text-white no-underline shrink-0">
                 <span class="grid size-10 place-items-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-400 text-lg font-bold text-emerald-950 shadow-md shadow-amber-950/20">✦</span>
                 <span>
                     <strong class="block text-lg tracking-tight">{{ config('app.name') }}</strong>
@@ -18,7 +19,7 @@
                 </span>
             </a>
 
-            <nav class="mt-8 flex-1 space-y-1.5 overflow-y-auto pr-1" aria-label="Menu dashboard">
+            <nav class="mt-8 flex-1 space-y-1.5 pr-1" aria-label="Menu dashboard">
                 @if ($isAdmin)
                     <p class="px-3 pt-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400/60">Utama</p>
                     <a href="{{ route('admin.dashboard') }}"
@@ -174,7 +175,7 @@
                 @endif
             </nav>
 
-            <div class="pt-4 border-t border-emerald-900/50">
+            <div class="pt-4 mt-6 border-t border-emerald-900/50 shrink-0 pb-6">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="flex w-full items-center gap-2.5 rounded-xl border border-white/15 px-4 py-2.5 text-left text-sm font-semibold text-emerald-200 transition hover:bg-white/10 hover:text-white">
@@ -186,27 +187,38 @@
         </aside>
 
         <!-- Main Body -->
-        <div class="flex flex-col min-h-screen">
+        <div class="flex flex-col min-h-screen lg:min-h-0 lg:h-full lg:overflow-y-auto overscroll-y-contain print:!h-auto print:!overflow-visible">
             <!-- Header Topbar -->
-            <header class="sticky top-0 z-20 flex items-center justify-between border-b border-emerald-950/10 bg-white/95 backdrop-blur px-5 py-3.5 md:px-8">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold md:hidden text-emerald-950 no-underline">
+            <header class="sticky top-0 z-20 shrink-0 flex items-center justify-between border-b border-emerald-950/10 bg-white/95 backdrop-blur px-4 py-3.5 sm:px-6 md:px-8 print:!hidden">
+                <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold lg:hidden text-emerald-950 no-underline">
                     <span class="grid size-9 place-items-center rounded-xl bg-emerald-800 text-white text-base">✦</span>
                     <span class="text-lg tracking-tight">{{ config('app.name') }}</span>
                 </a>
 
-                <div class="hidden items-center gap-2 text-sm font-semibold text-emerald-900/70 md:flex">
+                <div class="hidden items-center gap-2 text-sm font-semibold text-emerald-900/70 sm:flex">
                     <span class="inline-flex items-center rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
                         {{ $isAdmin ? 'ADMINISTRATOR' : 'WALI SISWA' }}
                     </span>
                     <span>Madrasah Ibtidaiyah</span>
                 </div>
 
-                <!-- Mobile Menu Drawer -->
-                <details class="relative md:hidden">
-                    <summary class="cursor-pointer list-none rounded-xl bg-emerald-800 px-3.5 py-2 text-sm font-bold text-white shadow-sm hover:bg-emerald-900">
+                <!-- Mobile Menu Drawer (Active on mobile & tablet portrait < 1024px) -->
+                <details class="relative lg:hidden">
+                    <summary class="cursor-pointer list-none rounded-xl bg-emerald-800 px-3.5 py-2 text-sm font-bold text-white shadow-sm hover:bg-emerald-900 transition select-none">
                         ☰ Menu
                     </summary>
-                    <div class="absolute right-0 top-12 z-30 w-64 rounded-2xl border border-emerald-950/10 bg-white p-3 shadow-2xl space-y-1">
+                    <div class="absolute right-0 top-12 z-30 w-72 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-emerald-950/10 bg-white p-3 shadow-2xl space-y-1">
+                        <!-- User identity in drawer -->
+                        <div class="px-3 py-2 border-b border-emerald-100 flex items-center gap-2.5 mb-1">
+                            <span class="grid size-8 place-items-center rounded-xl bg-amber-100 font-bold text-xs text-emerald-800 shrink-0">
+                                {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                            </span>
+                            <div class="min-w-0 flex-1 text-xs">
+                                <strong class="block truncate font-bold text-emerald-950">{{ auth()->user()->name }}</strong>
+                                <span class="block truncate text-emerald-900/60">{{ auth()->user()->email }}</span>
+                            </div>
+                        </div>
+
                         @if ($isAdmin)
                             <a href="{{ route('admin.dashboard') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Ringkasan</a>
                             <p class="px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700/60">Penilaian Akademik</p>
@@ -247,7 +259,7 @@
                 </details>
 
                 <!-- Profile Info Desktop -->
-                <div class="hidden items-center gap-3 md:flex">
+                <div class="hidden items-center gap-3 lg:flex">
                     <span class="grid size-10 place-items-center rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 font-black text-emerald-800 shadow-sm">
                         {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                     </span>
@@ -260,26 +272,26 @@
 
             <!-- Flash Alerts -->
             @if (session('status') || session('success'))
-                <div class="mx-5 mt-5 flex items-start gap-3 rounded-2xl border border-emerald-300 bg-emerald-50/90 p-4 text-sm text-emerald-950 md:mx-8 shadow-sm">
+                <div class="mx-4 mt-5 flex items-start gap-3 rounded-2xl border border-emerald-300 bg-emerald-50/90 p-4 text-sm text-emerald-950 sm:mx-6 md:mx-8 shadow-sm">
                     <span class="text-emerald-700 text-lg">✓</span>
                     <span class="font-medium">{{ session('status') ?? session('success') }}</span>
                 </div>
             @endif
 
             @if (session('error'))
-                <div class="mx-5 mt-5 flex items-start gap-3 rounded-2xl border border-rose-300 bg-rose-50/90 p-4 text-sm text-rose-950 md:mx-8 shadow-sm">
+                <div class="mx-4 mt-5 flex items-start gap-3 rounded-2xl border border-rose-300 bg-rose-50/90 p-4 text-sm text-rose-950 sm:mx-6 md:mx-8 shadow-sm">
                     <span class="text-rose-700 text-lg">⚠️</span>
                     <span class="font-medium">{{ session('error') }}</span>
                 </div>
             @endif
 
             <!-- Main Content Area -->
-            <main class="flex-1 px-5 py-6 md:px-8 md:py-8">
+            <main class="flex-1 px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-8 print:!p-0">
                 @yield('content')
             </main>
 
             <!-- Footer -->
-            <footer class="border-t border-emerald-950/10 bg-white/50 px-5 py-4 text-center text-xs text-emerald-900/50 md:px-8">
+            <footer class="border-t border-emerald-950/10 bg-white/50 px-4 py-4 text-center text-xs text-emerald-900/50 sm:px-6 md:px-8 shrink-0 print:!hidden">
                 RAPORTKU &copy; {{ date('Y') }} — Sistem Pengelolaan Data dan Penilaian Akademik Madrasah Ibtidaiyah
             </footer>
         </div>

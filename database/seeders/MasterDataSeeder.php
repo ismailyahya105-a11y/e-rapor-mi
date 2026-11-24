@@ -70,11 +70,11 @@ class MasterDataSeeder extends Seeder
         // Pastikan semester aktif diaktifkan melalui helper
         $semCurrentGanjil->activate();
 
-        // 3. Kelas Rombel
+        // 3. Master Kelas 1 s.d. 6
         $classesPast = [];
         foreach (range(1, 6) as $grade) {
             $classesPast[$grade] = SchoolClass::query()->firstOrCreate(
-                ['academic_year_id' => $yearPast->id, 'name' => "{$grade}A"],
+                ['academic_year_id' => $yearPast->id, 'name' => (string) $grade],
                 ['grade_level' => $grade]
             );
         }
@@ -82,16 +82,10 @@ class MasterDataSeeder extends Seeder
         $classesCurrent = [];
         foreach (range(1, 6) as $grade) {
             $classesCurrent[$grade] = SchoolClass::query()->firstOrCreate(
-                ['academic_year_id' => $yearCurrent->id, 'name' => "{$grade}A"],
+                ['academic_year_id' => $yearCurrent->id, 'name' => (string) $grade],
                 ['grade_level' => $grade]
             );
         }
-
-        // Tambah kelas 4B khusus di tahun aktif
-        $class4B = SchoolClass::query()->firstOrCreate(
-            ['academic_year_id' => $yearCurrent->id, 'name' => '4B'],
-            ['grade_level' => 4]
-        );
 
         // 4. Mata Pelajaran Standar MI (Kemenag)
         $subjectsData = [
@@ -215,13 +209,13 @@ class MasterDataSeeder extends Seeder
             'notes' => 'Tingkat 2',
         ]);
 
-        // Siswa 2 (Rizky): Di 2025/2026 Ganjil di Kelas 4B
+        // Siswa 2 (Rizky): Di 2025/2026 Ganjil di Kelas 4
         Enrollment::query()->firstOrCreate([
             'student_id' => $students[2]->id,
             'semester_id' => $semCurrentGanjil->id,
         ], [
-            'school_class_id' => $class4B->id,
-            'notes' => 'Rombel 4B',
+            'school_class_id' => $classesCurrent[4]->id,
+            'notes' => 'Kelas 4',
         ]);
 
         // 8. Akun Wali dan Hubungan Anak

@@ -1,0 +1,38 @@
+# Environment and sensitive files
+.env
+.env.*
+!.env.example
+storage/*.key
+
+# Local SQLite databases
+database/*.sqlite
+database/*.sqlite-journal
+database/*.sqlite-shm
+database/*.sqlite-wal
+
+# Local report archives and backups
+storage/app/private/reports/*
+storage/app/private/backups/*
+
+# Local runtime storage & logs
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+
+# Dependencies and build caches
+node_modules
+vendor
+.phpunit.cache
+
+# Git and development files
+.git
+.github
+tests
+phpunit.xml
+.editorconfig
+.gitattributes
+
+# OS files
+.DS_Store
+Thumbs.db

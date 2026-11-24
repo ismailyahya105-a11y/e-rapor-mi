@@ -80,3 +80,17 @@ it('forbids an admin from accessing the wali dashboard', function (): void {
         ->get(route('wali.dashboard'))
         ->assertForbidden();
 });
+
+it('renders the login page with school logo on both panels', function (): void {
+    $response = $this->get(route('login'));
+
+    $response->assertOk()
+        ->assertSee(asset('images/logo-miis-kotaanyar.png'), false)
+        ->assertSee('SELAMAT DATANG', false)
+        ->assertSee('Masuk ke akun', false);
+
+    $content = $response->getContent();
+    $logoUrl = asset('images/logo-miis-kotaanyar.png');
+    $count = substr_count($content, $logoUrl);
+    expect($count)->toBe(2);
+});

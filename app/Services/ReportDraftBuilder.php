@@ -45,7 +45,7 @@ class ReportDraftBuilder
         return [
             'school' => $school,
             'student' => $student->only(['name', 'nis', 'nisn', 'gender', 'birth_place', 'birth_date', 'address']),
-            'enrollment' => ['class_name' => $enrollment->schoolClass->name, 'grade_level' => $enrollment->schoolClass->grade_level, 'semester' => $semester->name, 'academic_year' => $enrollment->schoolClass->academicYear->name],
+            'enrollment' => ['class_name' => $enrollment->schoolClass->display_name, 'grade_level' => $enrollment->schoolClass->grade_level, 'semester' => $semester->name, 'academic_year' => $enrollment->schoolClass->academicYear->name],
             'signatories' => ['homeroom_teacher' => $teacher?->only(['teacher_name', 'teacher_nip']), 'principal' => $profile?->only(['principal_name', 'principal_nip'])],
             'academics' => $assignments->map(fn (SubjectAssignment $assignment): array => ['subject' => $assignment->subject->name, 'final_score' => $results->get($assignment->id)?->final_score, 'description' => $results->get($assignment->id)?->competency_description, 'is_complete' => $results->get($assignment->id)?->is_complete ?? false])->values()->all(),
             'attitudes' => StudentAttitudeRating::query()->where('student_id', $student->id)->where('semester_id', $semester->id)->with('aspect')->get()->map(fn ($rating): array => ['aspect' => $rating->aspect->name, 'rating' => $rating->rating, 'notes' => $rating->development_notes])->all(),

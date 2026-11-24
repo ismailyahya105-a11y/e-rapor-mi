@@ -56,7 +56,7 @@
                         class="w-full rounded-xl border border-emerald-200 bg-[#f5fbef] px-3.5 py-2.5 text-xs font-semibold text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                     @forelse($availableClasses as $cls)
                         <option value="{{ $cls->id }}" {{ $selectedClass && $selectedClass->id === $cls->id ? 'selected' : '' }}>
-                            Kelas {{ $cls->name }} (Tingkat {{ $cls->grade_level }})
+                            {{ $cls->display_name }}
                         </option>
                     @empty
                         <option value="">Tidak ada kelas</option>
@@ -159,7 +159,7 @@
             <div class="p-5 border-b border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                     <h2 class="text-base font-bold text-emerald-950">
-                        Rekapitulasi Nilai Kelas {{ $selectedClass->name }} — Semester {{ $selectedSemester->name }}
+                        Rekapitulasi Nilai {{ $selectedClass->display_name }} — Semester {{ $selectedSemester->name }}
                     </h2>
                     <p class="text-xs text-emerald-900/60">
                         Wali Kelas: <strong>{{ data_get($ledgerData, 'teacher.teacher_name', 'Belum Ditugaskan') }}</strong>

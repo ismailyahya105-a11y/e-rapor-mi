@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Reports Filesystem Disk
+    |--------------------------------------------------------------------------
+    |
+    | Disk used for storing and retrieving official published PDF reports.
+    | Local development uses 'local', while cloud deployments (e.g. Vercel)
+    | can specify 's3' or another configured private cloud storage disk.
+    |
+    */
+
+    'reports_disk' => env('REPORTS_DISK', 'local'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

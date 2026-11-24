@@ -34,11 +34,11 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900/60">Pilih Rombel Kelas</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900/60">Pilih Kelas</label>
                     <select name="school_class_id" onchange="this.form.submit()" class="mt-1 w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         @forelse ($availableClasses as $class)
                             <option value="{{ $class->id }}" {{ $selectedClass?->id == $class->id ? 'selected' : '' }}>
-                                Kelas {{ $class->name }} (Tingkat {{ $class->grade_level }})
+                                {{ $class->display_name }}
                             </option>
                         @empty
                             <option value="">Tidak ada kelas di tahun ajaran semester ini</option>
@@ -55,7 +55,7 @@
                     <div class="rounded-3xl border border-emerald-950/10 bg-white p-6 shadow-sm sticky top-24">
                         <h2 class="text-lg font-bold text-emerald-950">Tugaskan Mapel ke Kelas</h2>
                         <p class="text-xs text-emerald-900/60 mt-1">
-                            Pilih mata pelajaran yang akan diajarkan di <strong>Kelas {{ $selectedClass->name }}</strong> pada <strong>{{ $selectedSemester->full_name }}</strong>.
+                            Pilih mata pelajaran yang akan diajarkan di <strong>{{ $selectedClass->display_name }}</strong> pada <strong>{{ $selectedSemester->full_name }}</strong>.
                         </p>
 
                         @if ($unassignedSubjects->isNotEmpty())
@@ -97,7 +97,7 @@
                         <div class="flex items-center justify-between pb-4 border-b border-emerald-100">
                             <div>
                                 <h3 class="text-lg font-bold text-emerald-950">
-                                    Mata Pelajaran Kelas {{ $selectedClass->name }}
+                                    Mata Pelajaran {{ $selectedClass->display_name }}
                                 </h3>
                                 <p class="text-xs text-emerald-900/60 mt-0.5">
                                     Total {{ $assignments->count() }} mata pelajaran aktif terdaftar
@@ -140,7 +140,7 @@
                                     @empty
                                         <tr>
                                             <td colspan="4" class="px-4 py-8 text-center text-emerald-900/50">
-                                                Belum ada mata pelajaran yang ditugaskan ke Kelas {{ $selectedClass->name }}. Silakan pilih dari daftar di samping.
+                                                Belum ada mata pelajaran yang ditugaskan ke {{ $selectedClass->display_name }}. Silakan pilih dari daftar di samping.
                                             </td>
                                         </tr>
                                     @endforelse

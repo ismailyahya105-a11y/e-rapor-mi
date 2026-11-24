@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use App\Models\ReportDraft;
 use App\Models\ReportPublication;
+use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Services\ReportCompletenessChecker;
@@ -16,13 +17,70 @@ use Illuminate\View\View;
 
 class ReportDraftController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $semester = Semester::query()->where('is_active', true)->first();
-        $enrollments = $semester ? Enrollment::query()->where('semester_id', $semester->id)->with('student')->get() : collect();
-        $drafts = ReportDraft::query()->whereIn('enrollment_id', $enrollments->pluck('id'))->get()->keyBy('student_id');
+        $semesters = Semester::query()->with('academicYear')->orderByDesc('id')->get();
+        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first() ?? $semesters->first();
 
-        return view('admin.report-drafts.index', compact('semester', 'enrollments', 'drafts'));
+        $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
+        $selectedSemester = $selectedSemesterId
+            ? $semesters->firstWhere('id', (int) $selectedSemesterId)
+            : $activeSemester;
+
+        $availableClasses = $selectedSemester
+            ? SchoolClass::query()->where('academic_year_id', $selectedSemester->academic_year_id)->orderBy('grade_level')->orderBy('name')->get()
+            : collect();
+
+        $selectedClassId = $request->query('school_class_id');
+        $selectedClass = $selectedClassId
+            ? $availableClasses->firstWhere('id', (int) $selectedClassId)
+            : null;
+
+        $search = trim((string) $request->query('q', ''));
+
+        $enrollments = collect();
+        if ($selectedSemester) {
+            $enrollmentsQuery = Enrollment::query()
+                ->where('semester_id', $selectedSemester->id)
+                ->with(['student', 'schoolClass']);
+
+            if ($selectedClass) {
+                $enrollmentsQuery->where('school_class_id', $selectedClass->id);
+            }
+
+            if ($search !== '') {
+                $enrollmentsQuery->whereHas('student', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('nis', 'like', "%{$search}%");
+                });
+            }
+
+            $enrollments = $enrollmentsQuery->get()->sortBy([
+                ['schoolClass.grade_level', 'asc'],
+                ['student.name', 'asc'],
+            ])->values();
+        }
+
+        $drafts = $enrollments->isNotEmpty()
+            ? ReportDraft::query()->whereIn('enrollment_id', $enrollments->pluck('id'))->get()->keyBy('student_id')
+            : collect();
+
+        $publications = $drafts->isNotEmpty()
+            ? ReportPublication::query()->whereIn('report_draft_id', $drafts->pluck('id'))->get()->keyBy('report_draft_id')
+            : collect();
+
+        return view('admin.report-drafts.index', [
+            'semester' => $selectedSemester,
+            'selectedSemester' => $selectedSemester,
+            'semesters' => $semesters,
+            'availableClasses' => $availableClasses,
+            'selectedClass' => $selectedClass,
+            'selectedClassId' => $selectedClassId,
+            'enrollments' => $enrollments,
+            'drafts' => $drafts,
+            'publications' => $publications,
+            'search' => $search,
+        ]);
     }
 
     public function show(Request $request, Student $student, ReportCompletenessChecker $checker): View

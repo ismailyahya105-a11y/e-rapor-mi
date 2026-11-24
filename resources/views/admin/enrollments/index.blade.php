@@ -60,10 +60,10 @@
                                     name="school_class_id"
                                     class="mt-1.5 w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                     required>
-                                <option value="">-- Pilih Rombel Kelas --</option>
+                                <option value="">-- Pilih Kelas --</option>
                                 @foreach ($availableClasses as $class)
                                     <option value="{{ $class->id }}" {{ old('school_class_id', $selectedClassId) == $class->id ? 'selected' : '' }}>
-                                        Kelas {{ $class->name }} (Tingkat {{ $class->grade_level }})
+                                        {{ $class->display_name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -137,7 +137,7 @@
                                 <option value="">Semua Kelas</option>
                                 @foreach ($availableClasses as $class)
                                     <option value="{{ $class->id }}" {{ $selectedClassId == $class->id ? 'selected' : '' }}>
-                                        Kelas {{ $class->name }} (Tingkat {{ $class->grade_level }})
+                                        {{ $class->display_name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -186,7 +186,7 @@
                                         </td>
                                         <td class="px-4 py-3">
                                             <span class="inline-flex rounded-lg bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                                                Kelas {{ $enrollment->schoolClass->name }}
+                                                {{ $enrollment->schoolClass->display_name }}
                                             </span>
                                         </td>
                                         <td class="px-4 py-3 text-xs text-emerald-900/70">
@@ -214,7 +214,7 @@
                                                                 <select name="school_class_id" class="mt-1 w-full rounded-lg border border-emerald-200 px-2 py-1.5 text-xs font-medium" required>
                                                                     @foreach ($availableClasses as $c)
                                                                         <option value="{{ $c->id }}" {{ $enrollment->school_class_id == $c->id ? 'selected' : '' }}>
-                                                                            Kelas {{ $c->name }} (Tingkat {{ $c->grade_level }})
+                                                                            {{ $c->display_name }}
                                                                         </option>
                                                                     @endforeach
                                                                 </select>

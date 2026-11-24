@@ -94,3 +94,64 @@ it('prevents deleting student if enrollment or guardian history exists', functio
 
     expect(Student::query()->find($student->id))->not->toBeNull();
 });
+
+it('renders student index with modal form markup and maintains direct fallback route', function (): void {
+    // 1. Index page includes the button, direct fallback link, and modal container
+    $response = $this->actingAs($this->admin)
+        ->get(route('admin.students.index'));
+
+    $response->assertOk()
+        ->assertSee('Data Induk Siswa')
+        ->assertSee('id="btn-open-modal"', false)
+        ->assertSee('id="student-modal"', false)
+        ->assertSee(route('admin.students.create'))
+        ->assertSee('Simpan Data Siswa');
+
+    // 2. Direct create page /admin/siswa/tambah remains fully accessible as fallback
+    $createResponse = $this->actingAs($this->admin)
+        ->get(route('admin.students.create'));
+
+    $createResponse->assertOk()
+        ->assertSee('Tambah Data Siswa Baru')
+        ->assertSee('Simpan Data Siswa');
+});
+
+it('redirects to student index with success status after saving new student', function (): void {
+    $response = $this->actingAs($this->admin)
+        ->from(route('admin.students.index'))
+        ->post(route('admin.students.store'), [
+            'nis' => '00987',
+            'nisn' => '0098765432',
+            'name' => 'Ahmad Zaki Mubarak',
+            'gender' => 'Laki-laki',
+            'birth_place' => 'Surabaya',
+            'birth_date' => '2015-08-17',
+            'address' => 'Jl. Ketintang Baru No. 12',
+            'status' => 'aktif',
+        ]);
+
+    $response->assertRedirect(route('admin.students.index'))
+        ->assertSessionHas('status', 'Data siswa Ahmad Zaki Mubarak berhasil ditambahkan.');
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.students.index'))
+        ->assertSee('Data siswa Ahmad Zaki Mubarak berhasil ditambahkan.')
+        ->assertSee('00987')
+        ->assertSee('Ahmad Zaki Mubarak');
+});
+
+it('re-opens modal and displays validation errors when modal submission fails', function (): void {
+    $response = $this->actingAs($this->admin)
+        ->from(route('admin.students.index'))
+        ->post(route('admin.students.store'), [
+            'nis' => '',
+            'name' => 'Siswa Tanpa NIS',
+            'gender' => 'Laki-laki',
+            'status' => 'aktif',
+        ]);
+
+    $response->assertRedirect(route('admin.students.index'))
+        ->assertSessionHasErrors([
+            'nis' => 'Nomor Induk Siswa (NIS) wajib diisi.',
+        ]);
+});

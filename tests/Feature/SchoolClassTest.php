@@ -14,31 +14,34 @@ beforeEach(function (): void {
     $this->year = AcademicYear::factory()->create(['name' => '2025/2026']);
 });
 
-it('allows admin to create school classes with custom names for grades 1-6', function (): void {
+it('allows admin to create school classes for grades 1-6 with standardized names', function (): void {
     $response = $this->actingAs($this->admin)
         ->post(route('admin.school-classes.store'), [
             'academic_year_id' => $this->year->id,
             'grade_level' => 4,
-            'name' => '4A',
+            'name' => 'Kelas 4',
         ]);
 
     $response->assertRedirect(route('admin.school-classes.index', ['academic_year_id' => $this->year->id]));
 
-    expect(SchoolClass::query()->where('name', '4A')->where('grade_level', 4)->exists())->toBeTrue();
+    $class = SchoolClass::query()->where('academic_year_id', $this->year->id)->where('grade_level', 4)->first();
+    expect($class)->not->toBeNull();
+    expect($class->name)->toBe('4');
+    expect($class->display_name)->toBe('Kelas 4');
 });
 
 it('validates unique class name within the same academic year', function (): void {
     SchoolClass::factory()->create([
         'academic_year_id' => $this->year->id,
         'grade_level' => 4,
-        'name' => '4A',
+        'name' => '4',
     ]);
 
     $this->actingAs($this->admin)
         ->post(route('admin.school-classes.store'), [
             'academic_year_id' => $this->year->id,
             'grade_level' => 4,
-            'name' => '4A',
+            'name' => '4',
         ])
         ->assertSessionHasErrors(['name']);
 });
@@ -46,7 +49,7 @@ it('validates unique class name within the same academic year', function (): voi
 it('prevents deleting a class with student enrollments', function (): void {
     $class = SchoolClass::factory()->create([
         'academic_year_id' => $this->year->id,
-        'name' => '1A',
+        'name' => '1',
         'grade_level' => 1,
     ]);
 
@@ -62,4 +65,16 @@ it('prevents deleting a class with student enrollments', function (): void {
         ->assertSessionHas('error');
 
     expect(SchoolClass::query()->find($class->id))->not->toBeNull();
+});
+
+it('formats class labels centrally as Kelas 1 to Kelas 6', function (): void {
+    $class = SchoolClass::factory()->create([
+        'academic_year_id' => $this->year->id,
+        'grade_level' => 2,
+        'name' => '2',
+    ]);
+
+    expect($class->display_name)->toBe('Kelas 2');
+    expect(SchoolClass::formatName(3, '3A'))->toBe('Kelas 3');
+    expect(SchoolClass::formatName(5))->toBe('Kelas 5');
 });

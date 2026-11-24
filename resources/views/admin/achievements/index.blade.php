@@ -47,7 +47,7 @@
                             class="mt-1.5 w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm font-semibold text-emerald-950 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         @forelse ($availableClasses as $c)
                             <option value="{{ $c->id }}" {{ $selectedClass && $selectedClass->id === $c->id ? 'selected' : '' }}>
-                                Kelas {{ $c->name }} (Tingkat {{ $c->grade_level }})
+                                {{ $c->display_name }}
                             </option>
                         @empty
                             <option value="">Belum ada kelas</option>
@@ -109,7 +109,7 @@
                                         name="student_id"
                                         required
                                         class="mt-1.5 w-full rounded-xl border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-950 focus:border-emerald-600 focus:outline-none">
-                                    <option value="">-- Pilih Siswa Kelas {{ $selectedClass->name }} --</option>
+                                    <option value="">-- Pilih Siswa {{ $selectedClass->display_name }} --</option>
                                     @foreach ($students as $st)
                                         <option value="{{ $st->id }}" {{ old('student_id') == $st->id ? 'selected' : '' }}>
                                             {{ $st->name }} (NIS: {{ $st->nis }})

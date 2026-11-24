@@ -81,15 +81,17 @@ class BackupService
             throw new \RuntimeException('Gagal membuat berkas arsip ZIP rapor.');
         }
 
-        // Ambil seluruh file di direktori reports
-        $reportFiles = $storageDisk->allFiles('reports');
+        // Ambil seluruh file di direktori reports dari storage disk laporan yang dikonfigurasi
+        $reportsDiskName = config('filesystems.reports_disk', 'local');
+        $reportsDisk = Storage::disk($reportsDiskName);
+        $reportFiles = $reportsDisk->allFiles('reports');
 
         if (empty($reportFiles)) {
             // Tambahkan file info jika belum ada rapor terbit
             $zip->addFromString('README.txt', "Arsip Rapor RAPORTKU\nTanggal: ".now()->translatedFormat('d F Y H:i')."\nBelum ada berkas PDF rapor terbitan pada saat pencadangan ini dibuat.");
         } else {
             foreach ($reportFiles as $file) {
-                $fileContent = $storageDisk->get($file);
+                $fileContent = $reportsDisk->get($file);
                 $zip->addFromString($file, $fileContent);
             }
         }

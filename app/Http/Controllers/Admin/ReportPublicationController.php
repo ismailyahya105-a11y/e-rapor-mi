@@ -29,9 +29,10 @@ class ReportPublicationController extends Controller
             return back()->with('error', 'Rapor belum dapat diterbitkan: '.$reason);
         }
 
+        $reportsDisk = config('filesystems.reports_disk', 'local');
         $path = null;
         try {
-            $publication = DB::transaction(function () use ($reportDraft, $request, &$path): ReportPublication {
+            $publication = DB::transaction(function () use ($reportDraft, $request, &$path, $reportsDisk): ReportPublication {
                 $existing = ReportPublication::query()->where('report_draft_id', $reportDraft->id)->lockForUpdate()->first();
                 if ($existing) {
                     return $existing;
@@ -42,13 +43,13 @@ class ReportPublicationController extends Controller
                 $pdf->loadHtml($html);
                 $pdf->render();
                 $path = 'reports/'.$reportDraft->id.'/'.uniqid('final-', true).'.pdf';
-                Storage::put($path, $pdf->output());
+                Storage::disk($reportsDisk)->put($path, $pdf->output());
 
                 return ReportPublication::query()->create(['report_draft_id' => $reportDraft->id, 'student_id' => $reportDraft->student_id, 'semester_id' => $reportDraft->semester_id, 'published_by_user_id' => $request->user()->id, 'snapshot' => $reportDraft->snapshot, 'pdf_path' => $path, 'published_at' => now()]);
             });
         } catch (\Throwable $exception) {
             if ($path !== null) {
-                Storage::delete($path);
+                Storage::disk($reportsDisk)->delete($path);
             }
             throw $exception;
         }
@@ -58,8 +59,9 @@ class ReportPublicationController extends Controller
 
     public function download(ReportPublication $reportPublication)
     {
-        abort_unless(Storage::exists($reportPublication->pdf_path), 404);
+        $reportsDisk = config('filesystems.reports_disk', 'local');
+        abort_unless(Storage::disk($reportsDisk)->exists($reportPublication->pdf_path), 404);
 
-        return Storage::download($reportPublication->pdf_path, 'rapor-'.$reportPublication->id.'.pdf');
+        return Storage::disk($reportsDisk)->download($reportPublication->pdf_path, 'rapor-'.$reportPublication->id.'.pdf');
     }
 }
