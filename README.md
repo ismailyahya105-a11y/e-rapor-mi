@@ -41,13 +41,17 @@
 
 ## 📖 Tentang Aplikasi
 
-**RAPORTKU** adalah aplikasi web komprehensif yang menjembatani kebutuhan administratif pendidik dan transparansi informasi bagi orang tua santri. Dibangun di atas fondasi **Laravel 12** dan **PHP 8.4** dengan arsitektur yang ringan, cepat, dan aman.
+> **RAPORTKU** adalah platform e-rapor modern berbasis web yang dikembangkan khusus untuk **Madrasah Ibtidaiyah (MI)** sesuai standar kurikulum **Kementerian Agama Republik Indonesia (Kemenag)**.
+> 
+> Aplikasi ini mendigitalisasi seluruh proses penilaian santri secara holistik: mulai dari pengolahan nilai akademik (mata pelajaran umum dan rumpun PAI/Bahasa Arab), pembinaan karakter 7 dimensi sikap, presensi harian, hingga penerbitan buku rapor digital resmi dan konsultasi capaian santri melalui asisten AI pintar.
 
-Aplikasi ini menyederhanakan siklus penilaian semester madrasah yang kompleks (mata pelajaran umum dan rumpun PAI: Al-Qur'an Hadis, Akidah Akhlak, Fikih, SKI, dan Bahasa Arab) menjadi satu alur terpadu yang efisien, mulai dari input nilai massal hingga pencetakan buku rapor resmi siap tanda tangan.
+### 🎯 Manfaat & Pengguna Produk
+- **Bagi Guru & Administrator**: Memangkas waktu administrasi melalui input nilai massal, kalkulasi bobot otomatis, dan penyusunan deskripsi capaian pembelajaran secara instan.
+- **Bagi Wali Murid**: Menyediakan portal mandiri yang aman dan terisolasi untuk memantau nilai, kehadiran, catatan wali kelas, dan mengunduh buku rapor digital ananda secara transparan.
 
-🔗 **Akses Cepat Aplikasi**:
+🔗 **Tautan Akses Aplikasi**:
 - **Lingkungan Lokal (Laravel Herd)**: [http://e-rapor-mi.test](http://e-rapor-mi.test)
-- **Lingkungan Server Lokal (Artisan)**: [http://localhost:8000](http://localhost:8000)
+- **Lingkungan Server (Artisan Serve)**: [http://localhost:8000](http://localhost:8000)
 
 ---
 
