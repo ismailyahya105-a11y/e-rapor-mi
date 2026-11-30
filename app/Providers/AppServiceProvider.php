@@ -45,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
-        if ($this->app->environment('production') || request()->header('x-forwarded-proto') === 'https') {
+        if ($this->app->environment('production') || ($this->app->has('request') && $this->app->make('request')->header('x-forwarded-proto') === 'https')) {
             URL::forceScheme('https');
         }
 

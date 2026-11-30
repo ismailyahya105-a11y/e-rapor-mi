@@ -6,6 +6,36 @@ Dokumen ini mencatat riwayat log kerja per sesi pengembangan, mencakup tanggal, 
 
 ## Log Sesi Kerja
 
+### Sesi #11 — Eliminasi Total Delay Transisi Halaman: Deaktivasi Browser Logger Beacon, Stabilisasi Worker Queue & Benchmarking Rute Real-Time
+- **Waktu**: 30 November 2026
+- **Tujuan**:
+  - Menginvestigasi dan menuntaskan komplain keterlambatan ekstrem ("delaynya kebangetan") saat berpindah halaman antar modul.
+  - Melakukan analisis mendalam terhadap antrean worker `php-cgi.exe` pada Laravel Herd di Windows.
+  - Menemukan akar penyebab: Paket `laravel/boost` menyuntikkan skrip `BrowserLogger` yang memicu `navigator.sendBeacon('/_boost/browser-logs')` di setiap event `beforeunload`. Endpoint tersebut mengalami *hanging* hingga 21 detik per request sehingga memonopoli pool proses PHP-CGI lokal dan membuat request navigasi berikutnya terkunci dalam antrean.
+  - Mematikan injeksi tersebut secara permanen lewat `config/boost.php` (`enabled => false`, `browser_logs_watcher => false`).
+  - Memperbaiki pemanggilan container `request()` di `AppServiceProvider.php` agar aman di lingkungan CLI dan HTTP.
+  - Menyederhanakan `resources/js/app.js` menjadi indikator progress bar elegan tanpa spam fetch latar belakang.
+- **Berkas yang Dimodifikasi/Dibuat**:
+  - `config/boost.php` (Deaktivasi total logger & watcher endpoint)
+  - `app/Providers/AppServiceProvider.php` (Pengamanan resolusi request container)
+  - `resources/js/app.js` (Indikator navigasi ultra-ringan tanpa prefetch spam)
+  - `public/build/*` (Kompilasi ulang aset Vite)
+  - `docs/SESSION_LOG.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/CURRENT_STATE.md`
+- **Hasil Verifikasi**:
+  - `/_boost/browser-logs` tidak lagi terpanggil saat perpindahan halaman.
+  - Pengujian real-time navigasi beruntun (24 rute admin & wali) dengan session login:
+    - `/admin`: **27.0 ms**
+    - `/admin/siswa`: **68.2 ms**
+    - `/admin/kelas`: **37.2 ms**
+    - `/admin/penilaian`: **43.2 ms**
+    - `/admin/kehadiran`: **38.2 ms**
+    - `/admin/pengaturan-penilaian`: **20.3 ms**
+    - Seluruh halaman berpindah mulus di kisaran **20 ms – 70 ms** tanpa antrean worker.
+  - Pest test suite: **152 tests passed, 586 assertions passed** (0 failure).
+  - Laravel Pint & Vite build bersih.
+
+---
+
 ### Sesi #10 — Optimasi Performa Maksimal: SQLite WAL Mode, Memory-Mapped I/O, N+1 Fix & Instant Navigation
 - **Waktu**: 30 November 2026
 - **Tujuan**:

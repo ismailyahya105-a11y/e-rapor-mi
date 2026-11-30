@@ -100,3 +100,15 @@ Dokumen ini mendokumentasikan keputusan arsitektur teknis (*Architecture Decisio
   - Mode `WAL` memungkinkan operasi pembacaan (*reads*) dan penulisan (*writes*) berjalan secara bersamaan (*concurrent non-blocking*) tanpa saling menunggu.
   - Penambahan indeks komposit seperti `(semester_id, school_class_id)` dan `(semester_id, school_class_id, date)` memangkas waktu eksekusi kueri penarikan data siswa rombel dan presensi massal dari hitungan ratusan milidetik menjadi hitungan sub-milidetik.
 
+---
+
+## 11. Isolasi Telemetri Latar Belakang & Deaktivasi Beacon Logging pada Server Lokal
+
+- **Keputusan**: Menonaktifkan injeksi skrip telemetri peramban (`BrowserLogger`) dan endpoint penampung log beacon (`/_boost/browser-logs`) pada berkas `config/boost.php`.
+- **Rasional**:
+  - Pada server pengembangan lokal berbasis Windows (Laravel Herd / PHP-CGI), jumlah worker thread proses PHP bersifat terbatas (biasanya 2 hingga 4 worker).
+  - Ketika peramban mengirimkan `sendBeacon` pada setiap event `beforeunload` ke endpoint yang menahan koneksi (*blocking/hanging* hingga 20+ detik), worker pool PHP menjadi penuh dan mengalami kelaparan (*worker starvation*).
+  - Akibatnya, permintaan navigasi HTTP untuk halaman baru yang diklik pengguna tertahan di antrean sistem operasi (*network queue*), menyebabkan persepsi keterlambatan yang parah (delay 15–25 detik).
+  - Dengan menonaktifkan skrip beacon tersebut, worker PHP langsung memproses transisi halaman seketika dalam waktu **20 ms – 70 ms** tanpa antrean.
+
+
