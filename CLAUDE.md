@@ -164,4 +164,15 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 - After the feature tests pass, ask the user to run the complete suite with `php artisan test --compact`.
 
+=== documentation rules ===
+
+# Mandatory Documentation Auto-Sync Rule
+
+Whenever you (the AI agent) make code changes, implement new features, fix bugs, or alter configuration in this project, you MUST keep the project history and state in sync before declaring the task complete:
+1. Update `docs/CURRENT_STATE.md` with the latest status of affected modules, routes, or test metrics.
+2. Add a new entry to `docs/SESSION_LOG.md` detailing the session objective, files created/modified, and test verification results.
+3. Update `docs/WORK_HISTORY.md` whenever a milestone, new stage, or feature is completed.
+4. Record any architectural or design decisions in `docs/TECHNICAL_DECISIONS.md`.
+Refer to `docs/AI_WORK_RULES.md` for full SOP details.
+
 </laravel-boost-guidelines>
