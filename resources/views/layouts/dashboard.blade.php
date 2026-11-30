@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') — {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -26,6 +27,12 @@
                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('admin.dashboard') ? 'bg-emerald-800 text-white shadow-sm border-l-4 border-amber-300' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }}">
                         <span class="text-base">📊</span>
                         <span>Ringkasan</span>
+                    </a>
+
+                    <a href="{{ route('admin.asisten-ai.index') }}"
+                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('admin.asisten-ai.*') ? 'bg-emerald-800 text-white shadow-sm border-l-4 border-amber-300' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }}">
+                        <span class="text-base">🤖</span>
+                        <span>Asisten AI</span>
                     </a>
 
                     <p class="px-3 pt-4 text-[11px] font-bold uppercase tracking-wider text-emerald-400/60">Penilaian Akademik</p>
@@ -172,6 +179,12 @@
                         <span class="text-base">👨‍👩‍👧</span>
                         <span>Data Anak Saya</span>
                     </a>
+
+                    <a href="{{ route('wali.chatbot.index') }}"
+                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('wali.chatbot.*') ? 'bg-emerald-800 text-white shadow-sm border-l-4 border-amber-300' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }}">
+                        <span class="text-base">🤖</span>
+                        <span>Asisten RAPORTKU</span>
+                    </a>
                 @endif
             </nav>
 
@@ -221,6 +234,7 @@
 
                         @if ($isAdmin)
                             <a href="{{ route('admin.dashboard') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Ringkasan</a>
+                            <a href="{{ route('admin.asisten-ai.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">🤖 Asisten AI</a>
                             <p class="px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700/60">Penilaian Akademik</p>
                             <a href="{{ route('admin.assessments.components.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Pengaturan Penilaian</a>
                             <a href="{{ route('admin.assessments.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Input Nilai Akademik</a>
@@ -249,6 +263,7 @@
                             <a href="{{ route('admin.system.status') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Status Sistem</a>
                         @else
                             <a href="{{ route('wali.dashboard') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Data Anak Saya</a>
+                            <a href="{{ route('wali.chatbot.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">🤖 Asisten RAPORTKU</a>
                         @endif
                         <hr class="my-2 border-emerald-100">
                         <form method="POST" action="{{ route('logout') }}">

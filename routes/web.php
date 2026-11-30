@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AcademicAssessmentController;
 use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\Admin\AdminAiChatController;
 use App\Http\Controllers\Admin\AssessmentComponentController;
 use App\Http\Controllers\Admin\AssessmentRecapController;
 use App\Http\Controllers\Admin\AttendanceController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\SystemStatusController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthenticatedSessionController;
+use App\Http\Controllers\Wali\AiChatController;
 use App\Http\Controllers\Wali\ChildController;
 use App\Http\Controllers\Wali\WaliReportController;
 use App\Http\Controllers\WaliDashboardController;
@@ -167,6 +169,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/pengaturan/backup/{filename}', [BackupController::class, 'destroy'])->name('backup.destroy');
 
     Route::get('/sistem/status', SystemStatusController::class)->name('system.status');
+
+    // Pemantauan Asisten AI Administrator
+    Route::get('/asisten-ai', [AdminAiChatController::class, 'index'])->name('asisten-ai.index');
+    Route::get('/asisten-ai/conversations', [AdminAiChatController::class, 'conversations'])->name('asisten-ai.conversations');
+    Route::get('/asisten-ai/conversations/{conversation}', [AdminAiChatController::class, 'show'])->name('asisten-ai.show');
+    Route::post('/asisten-ai/conversations/{conversation}/note', [AdminAiChatController::class, 'updateNote'])->name('asisten-ai.note');
+    Route::delete('/asisten-ai/conversations/{conversation}', [AdminAiChatController::class, 'destroy'])->name('asisten-ai.destroy');
 });
 
 Route::middleware(['auth', 'role:wali'])->prefix('wali')->name('wali.')->group(function (): void {
@@ -174,4 +183,8 @@ Route::middleware(['auth', 'role:wali'])->prefix('wali')->name('wali.')->group(f
     Route::get('/anak/{student}', [ChildController::class, 'show'])->name('children.show');
     Route::get('/rapor/{reportPublication}', [WaliReportController::class, 'show'])->name('reports.show');
     Route::get('/rapor/{reportPublication}/unduh', [WaliReportController::class, 'download'])->name('reports.download');
+    Route::get('/chatbot', [AiChatController::class, 'index'])->name('chatbot.index');
+    Route::post('/chatbot/message', [AiChatController::class, 'sendMessage'])
+        ->middleware('throttle:wali-chatbot')
+        ->name('chatbot.message');
 });
