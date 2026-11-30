@@ -51,7 +51,42 @@ Aplikasi ini menyederhanakan siklus penilaian semester madrasah yang kompleks (m
 
 ---
 
-## 🌟 Keunggulan Sistem (Highlights)
+## 🌟 Keunggulan Sistem & Galeri Produk
+
+Berikut adalah hasil tangkapan layar antarmuka nyata dari sistem **RAPORTKU** yang mencerminkan identitas modern *Emerald Green & Gold Accent* standar madrasah:
+
+<div align="center">
+  <table>
+    <tr>
+      <td width="50%" align="center">
+        <strong>🌐 Beranda & Informasi Publik Madrasah</strong><br>
+        <img src="public/images/screenshots/01-landing-page.png" alt="Beranda RAPORTKU" width="100%" />
+      </td>
+      <td width="50%" align="center">
+        <strong>🔐 Masuk Akun Terpusat Multi-Peran</strong><br>
+        <img src="public/images/screenshots/02-login-page.png" alt="Halaman Login RAPORTKU" width="100%" />
+      </td>
+    </tr>
+    <tr>
+      <td width="50%" align="center">
+        <strong>📊 Dashboard Utama Administrator & Guru</strong><br>
+        <img src="public/images/screenshots/03-admin-dashboard.png" alt="Dashboard Admin RAPORTKU" width="100%" />
+      </td>
+      <td width="50%" align="center">
+        <strong>📝 Form Input Penilaian Akademik Massal</strong><br>
+        <img src="public/images/screenshots/04-penilaian-akademik.png" alt="Penilaian Akademik Massal" width="100%" />
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center">
+        <strong>👨‍👩‍👧‍👦 Portal Mandiri Wali Murid (Isolasi Data Terverifikasi Server)</strong><br>
+        <img src="public/images/screenshots/05-portal-wali.png" alt="Portal Wali Murid RAPORTKU" width="100%" />
+      </td>
+    </tr>
+  </table>
+</div>
+
+### Nilai Tambah Arsitektur Sistem
 
 | Keunggulan | Penjelasan Arsitektural |
 | :--- | :--- |
