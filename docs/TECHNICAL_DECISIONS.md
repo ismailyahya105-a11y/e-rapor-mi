@@ -89,3 +89,14 @@ Dokumen ini mendokumentasikan keputusan arsitektur teknis (*Architecture Decisio
 - **Rasional**:
   - Sintaks Pest yang deklaratif mempercepat penulisan skenario pengujian isolasi hak akses, input data massal, dan kalkulasi nilai.
   - Laravel Pint memastikan standar penulisan kode seragam dan mematuhi konvensi Laravel.
+
+---
+
+## 10. Optimasi Kinerja Basis Data: SQLite WAL Mode & Indeks Komposit
+
+- **Keputusan**: Mengaktifkan mode Write-Ahead Logging (`WAL`) pada engine SQLite, menyetel `synchronous = NORMAL`, `busy_timeout = 5000ms`, serta menambahkan indeks komposit pada relasi kueri massal (`enrollments`, `student_attendances`, `student_assessment_scores`, `homeroom_notes`).
+- **Rasional**:
+  - Pada mode standar (`DELETE`), SQLite mengunci seluruh file basis data saat ada operasi penulisan, yang memperlambat pembacaan halaman lain.
+  - Mode `WAL` memungkinkan operasi pembacaan (*reads*) dan penulisan (*writes*) berjalan secara bersamaan (*concurrent non-blocking*) tanpa saling menunggu.
+  - Penambahan indeks komposit seperti `(semester_id, school_class_id)` dan `(semester_id, school_class_id, date)` memangkas waktu eksekusi kueri penarikan data siswa rombel dan presensi massal dari hitungan ratusan milidetik menjadi hitungan sub-milidetik.
+

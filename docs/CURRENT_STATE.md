@@ -9,10 +9,11 @@ Dokumen ini menyajikan status terkini (*as-of today*) dari sistem RAPORTKU, menc
 | Parameter | Status | Keterangan |
 | :--- | :---: | :--- |
 | **Framework Version** | ✅ Aktif | Laravel 12 (PHP 8.4) |
-| **Database Engine** | ✅ Sehat | SQLite (`database/database.sqlite`) dengan foreign key aktif |
-| **Test Suite (Pest)** | ✅ 100% Pass | 62+ feature tests lulus, 212+ assertions tervalidasi |
+| **Database Engine** | ✅ Sehat & Cepat | SQLite (`WAL Mode`, synchronous: NORMAL, 8 composite indexes aktif) |
+| **Test Suite (Pest)** | ✅ 100% Pass | 152 tests lulus, 586 assertions tervalidasi (0 failure) |
 | **Code Formatter (Pint)**| ✅ Bersih | 0 styling violation, standar PSR-12 / Laravel terpenuhi |
-| **Asset Pipeline (Vite)**| ✅ Terkompilasi | Output aset produksi (`public/build`) siap tanpa eror |
+| **Asset Pipeline (Vite)**| ✅ Terkompilasi | Output aset produksi (`public/build`) siap & terkompresi Gzip |
+| **Browser Caching** | ✅ Aktif | Cache-Control & mod_expires aktif untuk aset statis di `.htaccess` |
 | **Local Environment** | ✅ Berjalan | Laravel Herd di `http://e-rapor-mi.test` |
 | **Containerization** | ✅ Tersedia | Dockerfile & konfigurasi Vercel siap digunakan |
 
