@@ -8,6 +8,7 @@ use App\Policies\StudentChatbotPolicy;
 use App\Services\Ai\OpenAiCompatibleProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -30,6 +31,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (config('database.default') === 'sqlite') {
+            try {
+                DB::connection('sqlite')->getPdo()->exec('
+                    PRAGMA journal_mode = WAL;
+                    PRAGMA synchronous = NORMAL;
+                    PRAGMA mmap_size = 268435456;
+                    PRAGMA cache_size = -32000;
+                    PRAGMA temp_store = MEMORY;
+                ');
+            } catch (\Throwable) {
+                // Ignore if not supported in testing/in-memory
+            }
+        }
+
         if ($this->app->environment('production') || request()->header('x-forwarded-proto') === 'https') {
             URL::forceScheme('https');
         }

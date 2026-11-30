@@ -161,6 +161,13 @@ class Student extends Model
             return null;
         }
 
+        if ($this->relationLoaded('enrollments')) {
+            $enrollment = $this->enrollments->firstWhere('semester_id', $targetSemester->id);
+            if ($enrollment) {
+                return $enrollment;
+            }
+        }
+
         return $this->enrollments()
             ->where('semester_id', $targetSemester->id)
             ->with(['schoolClass.academicYear'])
