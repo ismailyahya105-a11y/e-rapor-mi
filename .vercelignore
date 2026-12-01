@@ -1,6 +1,9 @@
 .git
 .github
 tests/
+kit/
+docs/
+public/images/screenshots/
 phpunit.xml
 .env
 .env.*

@@ -11,31 +11,32 @@ use App\Models\StudentAssessmentScore;
 use App\Models\StudentSubjectResult;
 use App\Models\Subject;
 use App\Models\SubjectAssignment;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AssessmentRecapController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
         $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
         $selectedClassId = $request->query('school_class_id');
         $selectedSubjectId = $request->query('subject_id');
         $statusFilter = $request->query('status', 'all');
         $search = $request->query('q');
 
-        $semesters = Semester::query()->with('academicYear')->orderBy('id', 'desc')->get();
+        $semesters = $cache->semesters();
         $selectedSemester = $selectedSemesterId
-            ? Semester::query()->with('academicYear')->find($selectedSemesterId)
+            ? ($semesters->firstWhere('id', (int) $selectedSemesterId) ?? Semester::query()->with('academicYear')->find($selectedSemesterId))
             : $activeSemester;
 
         $availableClasses = $selectedSemester
-            ? SchoolClass::query()->where('academic_year_id', $selectedSemester->academic_year_id)->orderBy('grade_level')->orderBy('name')->get()
+            ? $cache->classesForAcademicYear($selectedSemester->academic_year_id)
             : collect();
 
         $selectedClass = $selectedClassId
-            ? SchoolClass::query()->find($selectedClassId)
+            ? ($availableClasses->firstWhere('id', (int) $selectedClassId) ?? SchoolClass::query()->find($selectedClassId))
             : $availableClasses->first();
 
         $assignedSubjects = collect();
@@ -51,7 +52,7 @@ class AssessmentRecapController extends Controller
         }
 
         $selectedSubject = $selectedSubjectId
-            ? Subject::query()->find($selectedSubjectId)
+            ? ($assignedSubjects->firstWhere('id', (int) $selectedSubjectId) ?? Subject::query()->find($selectedSubjectId))
             : $assignedSubjects->first();
 
         $assignment = null;

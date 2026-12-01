@@ -8,6 +8,7 @@ use App\Models\Extracurricular;
 use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\StudentExtracurricular;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,27 +16,27 @@ use Illuminate\View\View;
 
 class ExtracurricularController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
         $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
         $selectedClassId = $request->query('school_class_id');
         $selectedExtraId = $request->query('extracurricular_id');
 
-        $semesters = Semester::query()->with('academicYear')->orderBy('id', 'desc')->get();
+        $semesters = $cache->semesters();
         $selectedSemester = $selectedSemesterId
-            ? Semester::query()->with('academicYear')->find($selectedSemesterId)
+            ? ($semesters->firstWhere('id', (int) $selectedSemesterId) ?? Semester::query()->with('academicYear')->find($selectedSemesterId))
             : $activeSemester;
 
         $availableClasses = $selectedSemester
-            ? SchoolClass::query()->where('academic_year_id', $selectedSemester->academic_year_id)->orderBy('grade_level')->orderBy('name')->get()
+            ? $cache->classesForAcademicYear($selectedSemester->academic_year_id)
             : collect();
 
         $selectedClass = $selectedClassId
-            ? SchoolClass::query()->find($selectedClassId)
+            ? ($availableClasses->firstWhere('id', (int) $selectedClassId) ?? SchoolClass::query()->find($selectedClassId))
             : $availableClasses->first();
 
-        $extracurriculars = Extracurricular::query()->orderBy('name')->get();
+        $extracurriculars = $cache->allExtracurriculars();
         $activeExtracurriculars = $extracurriculars->where('is_active', true);
 
         $students = collect();

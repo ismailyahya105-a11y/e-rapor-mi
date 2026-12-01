@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Semester;
 use App\Models\Student;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,20 +12,20 @@ use Illuminate\View\View;
 
 class StudentController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
         $search = $request->query('q');
         $status = $request->query('status');
         $gender = $request->query('gender');
 
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
 
         $students = Student::query()
             ->with(['enrollments' => function ($query) use ($activeSemester): void {
                 if ($activeSemester) {
                     $query->where('semester_id', $activeSemester->id)->with('schoolClass');
                 }
-            }, 'guardians'])
+            }, 'guardians:id,name'])
             ->when($search, function ($query, $search): void {
                 $query->where(function ($q) use ($search): void {
                     $q->where('name', 'like', "%{$search}%")
@@ -84,9 +84,9 @@ class StudentController extends Controller
             ->with('status', "Data siswa {$student->name} berhasil ditambahkan.");
     }
 
-    public function show(Student $student): View
+    public function show(Student $student, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
 
         $student->load([
             'enrollments.schoolClass.academicYear',

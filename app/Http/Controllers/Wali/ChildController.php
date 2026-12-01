@@ -3,28 +3,30 @@
 namespace App\Http\Controllers\Wali;
 
 use App\Http\Controllers\Controller;
-use App\Models\Semester;
 use App\Models\Student;
 use App\Models\SubjectAssignment;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ChildController extends Controller
 {
-    public function show(Request $request, Student $student): View
+    public function show(Request $request, Student $student, ReferenceDataCache $cache): View
     {
         // Pembatasan server: pastikan siswa benar-benar terhubung dengan wali yang sedang login
         $isLinked = $request->user()->students()->where('students.id', $student->id)->exists();
 
         abort_unless($isLinked, 403, 'Akses ditolak: Anda tidak memiliki wewenang untuk melihat data anak ini.');
 
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
 
         $student->load([
             'enrollments.schoolClass.academicYear',
             'enrollments.semester.academicYear',
-            'guardians',
-            'reportPublications' => fn ($q) => $q->with('semester.academicYear')->latest('published_at'),
+            'guardians:id,name',
+            'reportPublications' => fn ($q) => $q->select(['id', 'student_id', 'semester_id', 'published_at'])
+                ->with('semester.academicYear')
+                ->latest('published_at'),
         ]);
 
         $currentEnrollment = $student->currentEnrollment($activeSemester);

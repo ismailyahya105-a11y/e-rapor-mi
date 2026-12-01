@@ -30,12 +30,23 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 # Set working directory to Laravel app root
 WORKDIR /app
 
-# Configure FrankenPHP to listen on port 80 and serve public directory
+# Production PHP OPcache & Caddy configuration
+COPY docker/php-opcache.ini /usr/local/etc/php/conf.d/99-opcache.ini
+COPY docker/Caddyfile /etc/caddy/Caddyfile
+COPY docker/entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
+    && chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Configure FrankenPHP and Laravel runtime environment
 ENV SERVER_NAME=":80"
 ENV APP_ENV="production"
 ENV APP_DEBUG="false"
 ENV LOG_CHANNEL="stderr"
 ENV LARAVEL_STORAGE_PATH="/tmp/storage"
+ENV VIEW_COMPILED_PATH="/app/storage/framework/views"
+ENV APP_CONFIG_CACHE="/tmp/storage/bootstrap/config.php"
+ENV SESSION_DRIVER="cookie"
+ENV CACHE_STORE="file"
 
 # Copy application files
 COPY . /app
@@ -46,18 +57,21 @@ COPY --from=frontend-builder /app/public/build /app/public/build
 # Install production Composer dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
-# Ensure storage and bootstrap cache directories exist with appropriate permissions
+# Ensure storage and bootstrap cache directories exist, then pre-compile Laravel caches
 RUN mkdir -p \
     /app/storage/framework/cache/data \
     /app/storage/framework/sessions \
     /app/storage/framework/views \
     /app/storage/logs \
     /app/bootstrap/cache \
+    && php artisan route:cache --no-interaction \
+    && php artisan view:cache --no-interaction \
+    && php artisan event:cache --no-interaction \
     && chown -R www-data:www-data /app/storage /app/bootstrap/cache \
     && chmod -R 775 /app/storage /app/bootstrap/cache
 
 # Expose HTTP port 80
 EXPOSE 80
 
-# Run FrankenPHP with default Caddy configuration
-CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
+# Warm config cache on boot and run FrankenPHP with optimized Caddyfile
+CMD ["/usr/local/bin/docker-entrypoint.sh"]

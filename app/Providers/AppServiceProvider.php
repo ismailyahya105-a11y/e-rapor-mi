@@ -6,6 +6,7 @@ use App\Contracts\AiProviderInterface;
 use App\Models\Student;
 use App\Policies\StudentChatbotPolicy;
 use App\Services\Ai\OpenAiCompatibleProvider;
+use App\Services\ReferenceDataCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->scoped(ReferenceDataCache::class);
         $this->app->bind(AiProviderInterface::class, OpenAiCompatibleProvider::class);
     }
 
@@ -48,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production') || ($this->app->has('request') && $this->app->make('request')->header('x-forwarded-proto') === 'https')) {
             URL::forceScheme('https');
         }
+
+        ReferenceDataCache::registerInvalidationHooks();
 
         Gate::policy(Student::class, StudentChatbotPolicy::class);
 

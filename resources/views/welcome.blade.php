@@ -34,6 +34,9 @@
             <a href="#beranda" class="group flex items-center gap-3 no-underline">
                 <img src="{{ asset('images/logo-miis-kotaanyar.png') }}"
                      alt="Logo MI Islamiyah Syafi'iyah Kotaanyar"
+                     width="44"
+                     height="44"
+                     decoding="async"
                      class="size-11 object-contain shrink-0 drop-shadow-xs transition group-hover:scale-105" />
                 <span class="leading-tight">
                     <strong class="block text-lg font-black tracking-tight text-emerald-950 dark:text-white">{{ config('app.name') }}</strong>
@@ -75,10 +78,10 @@
                     <p class="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-emerald-800 shadow-sm dark:border dark:border-emerald-700/40 dark:bg-emerald-900/60 dark:text-emerald-200">
                         <span class="size-2 rounded-full bg-amber-400"></span> Ruang belajar yang lebih terhubung
                     </p>
-                    <h1 class="font-display max-w-xl text-5xl font-bold leading-[1.03] tracking-tight text-emerald-950 sm:text-6xl dark:text-white">
+                    <h1 class="font-display max-w-xl text-4xl font-bold leading-[1.05] tracking-tight text-emerald-950 sm:text-5xl lg:text-6xl dark:text-white">
                         Rapor yang jelas,<br><span class="text-emerald-700 dark:text-emerald-400">untuk tumbuh bersama.</span>
                     </h1>
-                    <p class="mt-6 max-w-lg text-lg leading-8 text-emerald-950/75 dark:text-emerald-200/80">
+                    <p class="mt-6 max-w-lg text-base leading-7 text-emerald-950/75 sm:text-lg sm:leading-8 dark:text-emerald-200/80">
                         {{ config('app.name') }} membantu madrasah, wali, dan siswa mengikuti hasil belajar semester dengan sederhana, aman, dan penuh perhatian.
                     </p>
                     <div class="mt-8 flex flex-wrap gap-3">
@@ -87,7 +90,7 @@
                     </div>
                 </div>
                 <div class="relative mx-auto w-full max-w-md">
-                    <div class="absolute -inset-7 rounded-[3rem] bg-amber-200/45 blur-2xl dark:bg-emerald-500/15"></div>
+                    <div class="hidden sm:block absolute -inset-7 rounded-[3rem] bg-amber-200/45 blur-2xl dark:bg-emerald-500/15"></div>
                     <div class="relative overflow-hidden rounded-[2.5rem] border-8 border-white bg-[#ffefbd] p-7 shadow-2xl shadow-emerald-950/15 transition-colors duration-200 dark:border-emerald-800/50 dark:bg-[#0c3127] dark:shadow-emerald-950/50">
                         <div class="flex items-center justify-between text-emerald-950 dark:text-emerald-100">
                             <span class="rounded-full bg-white px-3 py-1 text-xs font-bold dark:bg-emerald-800/80 dark:text-amber-300">SEMESTER GANJIL</span>

@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Enrollment;
 use App\Models\HomeroomTeacherAssignment;
 use App\Models\SchoolClass;
-use App\Models\SchoolProfile;
 use App\Models\Semester;
 use App\Models\StudentAttendance;
 use App\Models\StudentSubjectResult;
@@ -18,7 +17,7 @@ class ClassLedgerService
      */
     public function getLedgerData(Semester $semester, SchoolClass $schoolClass, bool $sortByRank = false): array
     {
-        $school = SchoolProfile::query()->first();
+        $school = app(ReferenceDataCache::class)->schoolProfile();
 
         $teacher = HomeroomTeacherAssignment::query()
             ->where('semester_id', $semester->id)
@@ -46,29 +45,39 @@ class ClassLedgerService
             ->get();
 
         $students = $enrollments->pluck('student')->sortBy('name')->values();
+        $studentIds = $students->pluck('id');
 
         // 3. Ambil data nilai akhir siswa (StudentSubjectResult)
         $assignmentIds = $assignments->pluck('id');
-        $subjectIdToAssignmentId = $assignments->pluck('id', 'subject_id');
 
-        $results = StudentSubjectResult::query()
-            ->whereIn('student_id', $students->pluck('id'))
-            ->whereIn('subject_assignment_id', $assignmentIds)
-            ->get()
-            ->groupBy('student_id');
+        $results = ($studentIds->isNotEmpty() && $assignmentIds->isNotEmpty())
+            ? StudentSubjectResult::query()
+                ->whereIn('student_id', $studentIds)
+                ->whereIn('subject_assignment_id', $assignmentIds)
+                ->get()
+                ->groupBy('student_id')
+            : collect();
 
-        // 4. Ambil rekap absensi kehadiran siswa pada semester ini
-        $attendances = StudentAttendance::query()
-            ->whereIn('student_id', $students->pluck('id'))
-            ->where('semester_id', $semester->id)
-            ->get()
-            ->groupBy('student_id');
+        // 4. Ambil rekap absensi kehadiran siswa via agregasi SQL
+        $attendanceCountsByStudent = [];
+        if ($studentIds->isNotEmpty()) {
+            $attendanceRows = StudentAttendance::query()
+                ->whereIn('student_id', $studentIds)
+                ->where('semester_id', $semester->id)
+                ->selectRaw('student_id, status, COUNT(*) as total')
+                ->groupBy('student_id', 'status')
+                ->get();
+
+            foreach ($attendanceRows as $attRow) {
+                $attendanceCountsByStudent[$attRow->student_id][$attRow->status] = (int) $attRow->total;
+            }
+        }
 
         // 5. Susun baris leger per siswa
         $rows = [];
         foreach ($students as $student) {
             $studentResults = $results->get($student->id, collect())->keyBy('subject_assignment_id');
-            $studentAtts = $attendances->get($student->id, collect());
+            $counts = $attendanceCountsByStudent[$student->id] ?? [];
 
             $scores = [];
             $totalScore = 0.0;
@@ -88,10 +97,10 @@ class ClassLedgerService
             $averageScore = $gradedCount > 0 ? round($totalScore / $gradedCount, 2) : 0.0;
 
             $attendanceRecap = [
-                'sakit' => $studentAtts->where('status', 'Sakit')->count(),
-                'izin' => $studentAtts->where('status', 'Izin')->count(),
-                'alpa' => $studentAtts->where('status', 'Alpa')->count(),
-                'hadir' => $studentAtts->where('status', 'Hadir')->count(),
+                'sakit' => $counts['Sakit'] ?? 0,
+                'izin' => $counts['Izin'] ?? 0,
+                'alpa' => $counts['Alpa'] ?? 0,
+                'hadir' => $counts['Hadir'] ?? 0,
             ];
 
             $rows[] = [

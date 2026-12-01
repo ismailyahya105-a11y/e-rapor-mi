@@ -8,6 +8,7 @@ use App\Models\AiConversation;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Services\Ai\AiChatService;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,22 +19,31 @@ class AiChatController extends Controller
     /**
      * Tampilkan halaman Chatbot AI pada portal wali murid.
      */
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()
-            ->where('is_active', true)
-            ->with('academicYear')
-            ->first();
+        $activeSemester = $cache->activeSemester();
+        $semesters = $cache->semesters();
+
+        $selectedSemesterId = $request->query('semester_id');
+        $selectedSemester = $selectedSemesterId
+            ? ($semesters->firstWhere('id', (int) $selectedSemesterId) ?? $activeSemester)
+            : $activeSemester;
+
+        $targetSemesterId = $selectedSemester?->id;
 
         $students = $request->user()->students()
             ->with([
-                'enrollments' => function ($query) use ($activeSemester): void {
-                    if ($activeSemester) {
-                        $query->where('semester_id', $activeSemester->id)->with('schoolClass');
+                'enrollments' => function ($query) use ($targetSemesterId): void {
+                    if ($targetSemesterId) {
+                        $query->where('semester_id', $targetSemesterId)->with('schoolClass');
+                    } else {
+                        $query->with('schoolClass');
                     }
                 },
                 'reportPublications' => function ($query): void {
-                    $query->with('semester.academicYear')->latest('published_at');
+                    $query->select(['id', 'student_id', 'semester_id', 'published_at'])
+                        ->with('semester.academicYear')
+                        ->latest('published_at');
                 },
             ])
             ->get();
@@ -48,16 +58,6 @@ class AiChatController extends Controller
         if (! $selectedStudent) {
             $selectedStudent = $students->first();
         }
-
-        $semesters = Semester::query()
-            ->with('academicYear')
-            ->orderByDesc('id')
-            ->get();
-
-        $selectedSemesterId = $request->query('semester_id');
-        $selectedSemester = $selectedSemesterId
-            ? $semesters->firstWhere('id', (int) $selectedSemesterId)
-            : $activeSemester;
 
         // Ambil riwayat percakapan yang tersimpan di database
         $conversation = null;
@@ -91,7 +91,7 @@ class AiChatController extends Controller
     /**
      * Proses kirim pesan pertanyaan ke Chatbot AI.
      */
-    public function sendMessage(AiChatMessageRequest $request, AiChatService $aiChatService): JsonResponse
+    public function sendMessage(AiChatMessageRequest $request, AiChatService $aiChatService, ReferenceDataCache $cache): JsonResponse
     {
         $user = $request->user();
         $studentId = $request->validated('student_id');
@@ -112,14 +112,12 @@ class AiChatController extends Controller
         $targetSemester = null;
 
         if ($semesterId) {
-            $targetSemester = Semester::query()->with('academicYear')->find($semesterId);
+            $targetSemester = $cache->semesters()->firstWhere('id', (int) $semesterId)
+                ?? Semester::query()->with('academicYear')->find($semesterId);
         }
 
         if (! $targetSemester) {
-            $targetSemester = Semester::query()
-                ->where('is_active', true)
-                ->with('academicYear')
-                ->first();
+            $targetSemester = $cache->activeSemester();
         }
 
         $result = $aiChatService->askForWali(

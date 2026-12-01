@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ReferenceDataCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -155,17 +156,14 @@ class Student extends Model
 
     public function currentEnrollment(?Semester $semester = null): ?Enrollment
     {
-        $targetSemester = $semester ?? Semester::query()->where('is_active', true)->first();
+        $targetSemester = $semester ?? app(ReferenceDataCache::class)->activeSemester();
 
         if (! $targetSemester) {
             return null;
         }
 
         if ($this->relationLoaded('enrollments')) {
-            $enrollment = $this->enrollments->firstWhere('semester_id', $targetSemester->id);
-            if ($enrollment) {
-                return $enrollment;
-            }
+            return $this->enrollments->firstWhere('semester_id', $targetSemester->id);
         }
 
         return $this->enrollments()

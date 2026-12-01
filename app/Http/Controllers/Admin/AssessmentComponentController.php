@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AssessmentComponent;
 use App\Models\Semester;
 use App\Models\Subject;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,56 +15,51 @@ use Illuminate\View\View;
 
 class AssessmentComponentController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
         $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
         $selectedSubjectId = $request->query('subject_id');
 
-        $semesters = Semester::query()->with('academicYear')->orderBy('id', 'desc')->get();
+        $semesters = $cache->semesters();
         $selectedSemester = $selectedSemesterId
-            ? Semester::query()->with('academicYear')->find($selectedSemesterId)
+            ? ($semesters->firstWhere('id', (int) $selectedSemesterId) ?? Semester::query()->with('academicYear')->find($selectedSemesterId))
             : $activeSemester;
 
-        $subjects = Subject::query()->where('is_active', true)->orderBy('order')->orderBy('name')->get();
+        $subjects = $cache->activeSubjects();
         $selectedSubject = $selectedSubjectId
-            ? Subject::query()->find($selectedSubjectId)
+            ? ($subjects->firstWhere('id', (int) $selectedSubjectId) ?? Subject::query()->find($selectedSubjectId))
             : $subjects->first();
 
         $components = collect();
         $totalWeight = 0;
 
-        if ($selectedSemester && $selectedSubject) {
-            $components = AssessmentComponent::query()
-                ->where('subject_id', $selectedSubject->id)
+        // Ambil seluruh komponen pada semester terpilih dalam 1 query untuk menyusun ringkasan semua mapel + detail mapel terpilih
+        $subjectsSummary = [];
+        if ($selectedSemester) {
+            $semesterComponents = AssessmentComponent::query()
                 ->where('semester_id', $selectedSemester->id)
                 ->orderBy('order')
                 ->orderBy('id')
                 ->get();
 
-            $totalWeight = (float) $components->where('is_active', true)->sum('weight');
-        }
+            $groupedBySubject = $semesterComponents->groupBy('subject_id');
 
-        // Hitung ringkasan status bobot untuk seluruh mapel pada semester terpilih
-        $subjectsSummary = [];
-        if ($selectedSemester) {
             foreach ($subjects as $subj) {
-                $weightSum = (float) AssessmentComponent::query()
-                    ->where('subject_id', $subj->id)
-                    ->where('semester_id', $selectedSemester->id)
-                    ->where('is_active', true)
-                    ->sum('weight');
-
-                $count = AssessmentComponent::query()
-                    ->where('subject_id', $subj->id)
-                    ->where('semester_id', $selectedSemester->id)
-                    ->count();
+                $subjComponents = $groupedBySubject->get($subj->id, collect());
+                $weightSum = (float) $subjComponents->where('is_active', true)->sum('weight');
+                $count = $subjComponents->count();
 
                 $subjectsSummary[$subj->id] = [
                     'weight' => $weightSum,
                     'count' => $count,
                     'is_ready' => abs($weightSum - 100.0) < 0.001,
                 ];
+            }
+
+            if ($selectedSubject) {
+                $components = $groupedBySubject->get($selectedSubject->id, collect());
+                $totalWeight = (float) $components->where('is_active', true)->sum('weight');
             }
         }
 

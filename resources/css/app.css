@@ -10,6 +10,28 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+/* Responsiveness & touch interaction optimizations */
+@layer base {
+    a,
+    button,
+    summary,
+    select,
+    input,
+    textarea {
+        touch-action: manipulation;
+    }
+
+    .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+.is-submitting {
+    opacity: 0.72;
+    cursor: wait !important;
+    pointer-events: none;
+}
+
 @media print {
     @page { size: A4; margin: 16mm; }
     .print\:hidden { display: none !important; }

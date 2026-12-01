@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AiConversation;
 use App\Models\SchoolClass;
-use App\Models\Semester;
 use App\Models\Student;
 use App\Services\Ai\AdminAiMonitoringService;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,14 +18,11 @@ class AdminAiChatController extends Controller
     /**
      * Tampilkan halaman Pemantauan Asisten AI untuk Administrator.
      */
-    public function index(Request $request, AdminAiMonitoringService $monitoringService): View
+    public function index(Request $request, AdminAiMonitoringService $monitoringService, ReferenceDataCache $cache): View
     {
         $stats = $monitoringService->getMonitoringStats();
 
-        $semesters = Semester::query()
-            ->with('academicYear')
-            ->orderByDesc('id')
-            ->get();
+        $semesters = $cache->semesters();
 
         $classes = SchoolClass::query()
             ->with('academicYear')

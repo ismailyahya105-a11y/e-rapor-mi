@@ -6,6 +6,26 @@ Dokumen ini mencatat riwayat log kerja per sesi pengembangan, mencakup tanggal, 
 
 ## Log Sesi Kerja
 
+### Sesi #12 — Optimasi Performa Produksi (Vercel + Supabase) & Responsivitas Antarmuka
+- **Waktu**: 01 Desember 2026
+- **Tujuan**:
+  - Mengatasi kelambatan (*lemot*) saat aplikasi dijalankan secara online di Vercel Container Runtime + Supabase PostgreSQL serta meningkatkan responsivitas antarmuka di desktop dan perangkat mobile.
+- **Perbaikan yang Dilakukan**:
+  - **Container, OPcache & Caching (`Dockerfile`, `Dockerfile.vercel`, `docker/*`, `routes/web.php`)**:
+    - Menambahkan konfigurasi OPcache produksi (`docker/php-opcache.ini`, `validate_timestamps=0`) dan `docker/Caddyfile` dengan kompresi `zstd br gzip` serta header `Cache-Control` jangka panjang untuk aset `/build/*` dan `/images/*`.
+    - Mengubah route `/` dari closure menjadi `Route::view('/', 'welcome')` agar `php artisan route:cache`, `view:cache`, dan `event:cache` berjalan saat build container, serta `config:cache` di `docker/entrypoint.sh` saat startup.
+    - Menyesuaikan default produksi pada container & `.env.production.example` ke `SESSION_DRIVER=cookie` dan `CACHE_STORE=file` agar tidak memicu round-trip jaringan tambahan ke Supabase di setiap request.
+  - **Query Optimization, Indexing & Reference Cache (`ReferenceDataCache`, Controller, Service, Migration)**:
+    - Membuat `app/Services/ReferenceDataCache.php` dengan memoization per-request + cache terinvalidsi otomatis lewat model event hooks dan `Semester::activate()`.
+    - Menghapus query N+1 24-loop di `AssessmentComponentController`, menggabungkan agregasi count di `AdminDashboardController` & `AdminAiMonitoringService`, mengganti pemuatan ribuan model presensi ke agregasi SQL langsung (`AttendanceController`, `NonAcademicRecapController`, `ClassLedgerService`), serta mencegah pemuatan kolom JSON `snapshot` berukuran besar di halaman daftar (`ReportDraftController`, `WaliDashboardController`, `ChildController`, `Wali/AiChatController`).
+    - Menambahkan migrasi indeks performa tambahan (`2026_12_01_112000_add_additional_performance_indexes.php`) pada `users`, `students`, `subject_assignments`, `report_drafts`, dan `report_publications`.
+  - **Responsivitas UI & Ergonomi Mobile (`app.css`, `app.js`, `dashboard.blade.php`, `welcome.blade.php`, `login.blade.php`)**:
+    - Menambahkan `touch-action: manipulation`, progress bar otomatis untuk klik link, submit form, dan filter `<select onchange="this.form.submit()">`, status tombol anti-double-click, serta penutupan otomatis drawer navigasi mobile.
+- **Hasil Verifikasi**:
+  - Laravel Pint bersih (`passed`), Vite `npm run build` sukses.
+  - Migrasi indeks baru berhasil diterapkan ke database produksi Supabase.
+  - Pest test suite: **153 tests passed, 592 assertions passed** (0 failure).
+
 ### Sesi #11 — Eliminasi Total Delay Transisi Halaman: Deaktivasi Browser Logger Beacon, Stabilisasi Worker Queue & Benchmarking Rute Real-Time
 - **Waktu**: 30 November 2026
 - **Tujuan**:

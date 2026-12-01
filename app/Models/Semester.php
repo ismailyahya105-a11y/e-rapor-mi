@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ReferenceDataCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -108,6 +109,8 @@ class Semester extends Model
             $this->update(['is_active' => true]);
             $this->academicYear()->update(['is_active' => true]);
         });
+
+        app(ReferenceDataCache::class)->flushAcademic();
     }
 
     public function getFullNameAttribute(): string

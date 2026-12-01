@@ -12,6 +12,9 @@
             <span class="grid size-14 place-items-center rounded-3xl bg-amber-300 p-2 shadow-md shadow-amber-950/20">
                 <img src="{{ asset('images/logo-miis-kotaanyar.png') }}"
                      alt="Logo MI Islamiyah Syafi'iyah Kotaanyar"
+                     width="40"
+                     height="40"
+                     decoding="async"
                      class="size-full object-contain" />
             </span>
             <p class="mt-16 text-sm font-bold tracking-[.2em] text-amber-300">SELAMAT DATANG</p>
@@ -23,6 +26,9 @@
                 <span class="grid size-10 place-items-center rounded-2xl bg-emerald-800 p-1.5 shadow-md shadow-emerald-950/15 shrink-0">
                     <img src="{{ asset('images/logo-miis-kotaanyar.png') }}"
                          alt="Logo MI Islamiyah Syafi'iyah Kotaanyar"
+                         width="28"
+                         height="28"
+                         decoding="async"
                          class="size-full object-contain" />
                 </span>
                 {{ config('app.name') }}

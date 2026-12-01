@@ -6,18 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\HomeroomTeacherAssignment;
 use App\Models\SchoolClass;
 use App\Models\SchoolProfile;
-use App\Models\Semester;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SchoolProfileController extends Controller
 {
-    public function index(): View
+    public function index(ReferenceDataCache $cache): View
     {
         return view('admin.school-profile.index', [
-            'profile' => SchoolProfile::query()->first(),
-            'semesters' => Semester::query()->with('academicYear')->get(),
+            'profile' => $cache->schoolProfile(),
+            'semesters' => $cache->semesters(),
             'classes' => SchoolClass::query()->with('academicYear')->get(),
         ]);
     }

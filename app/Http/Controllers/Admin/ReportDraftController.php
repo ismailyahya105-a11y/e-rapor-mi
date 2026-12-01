@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use App\Models\ReportDraft;
 use App\Models\ReportPublication;
-use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Student;
+use App\Services\ReferenceDataCache;
 use App\Services\ReportCompletenessChecker;
 use App\Services\ReportDraftBuilder;
 use Illuminate\Http\RedirectResponse;
@@ -17,10 +17,10 @@ use Illuminate\View\View;
 
 class ReportDraftController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
-        $semesters = Semester::query()->with('academicYear')->orderByDesc('id')->get();
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first() ?? $semesters->first();
+        $semesters = $cache->semesters();
+        $activeSemester = $cache->activeSemester() ?? $semesters->first();
 
         $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
         $selectedSemester = $selectedSemesterId
@@ -28,7 +28,7 @@ class ReportDraftController extends Controller
             : $activeSemester;
 
         $availableClasses = $selectedSemester
-            ? SchoolClass::query()->where('academic_year_id', $selectedSemester->academic_year_id)->orderBy('grade_level')->orderBy('name')->get()
+            ? $cache->classesForAcademicYear($selectedSemester->academic_year_id)
             : collect();
 
         $selectedClassId = $request->query('school_class_id');
@@ -61,12 +61,19 @@ class ReportDraftController extends Controller
             ])->values();
         }
 
+        // Hindari memuat kolom JSON `snapshot` yang besar pada halaman daftar
         $drafts = $enrollments->isNotEmpty()
-            ? ReportDraft::query()->whereIn('enrollment_id', $enrollments->pluck('id'))->get()->keyBy('student_id')
+            ? ReportDraft::query()
+                ->whereIn('enrollment_id', $enrollments->pluck('id'))
+                ->get(['id', 'student_id', 'enrollment_id', 'semester_id'])
+                ->keyBy('student_id')
             : collect();
 
         $publications = $drafts->isNotEmpty()
-            ? ReportPublication::query()->whereIn('report_draft_id', $drafts->pluck('id'))->get()->keyBy('report_draft_id')
+            ? ReportPublication::query()
+                ->whereIn('report_draft_id', $drafts->pluck('id'))
+                ->get(['id', 'report_draft_id', 'published_at'])
+                ->keyBy('report_draft_id')
             : collect();
 
         return view('admin.report-drafts.index', [

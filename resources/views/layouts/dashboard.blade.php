@@ -216,11 +216,11 @@
                 </div>
 
                 <!-- Mobile Menu Drawer (Active on mobile & tablet portrait < 1024px) -->
-                <details class="relative lg:hidden">
+                <details id="mobile-nav-drawer" class="relative lg:hidden">
                     <summary class="cursor-pointer list-none rounded-xl bg-emerald-800 px-3.5 py-2 text-sm font-bold text-white shadow-sm hover:bg-emerald-900 transition select-none">
                         ☰ Menu
                     </summary>
-                    <div class="absolute right-0 top-12 z-30 w-72 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-emerald-950/10 bg-white p-3 shadow-2xl space-y-1">
+                    <div class="absolute right-0 top-12 z-30 w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-emerald-950/10 bg-white p-3 shadow-2xl space-y-1">
                         <!-- User identity in drawer -->
                         <div class="px-3 py-2 border-b border-emerald-100 flex items-center gap-2.5 mb-1">
                             <span class="grid size-8 place-items-center rounded-xl bg-amber-100 font-bold text-xs text-emerald-800 shrink-0">
@@ -233,37 +233,38 @@
                         </div>
 
                         @if ($isAdmin)
-                            <a href="{{ route('admin.dashboard') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Ringkasan</a>
-                            <a href="{{ route('admin.asisten-ai.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">🤖 Asisten AI</a>
+                            <a href="{{ route('admin.dashboard') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.dashboard') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Ringkasan</a>
+                            <a href="{{ route('admin.asisten-ai.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.asisten-ai.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">🤖 Asisten AI</a>
                             <p class="px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700/60">Penilaian Akademik</p>
-                            <a href="{{ route('admin.assessments.components.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Pengaturan Penilaian</a>
-                            <a href="{{ route('admin.assessments.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Input Nilai Akademik</a>
-                            <a href="{{ route('admin.assessments.recap') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Rekap Nilai Akademik</a>
-                            <a href="{{ route('admin.leger.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Leger Nilai Kelas</a>
+                            <a href="{{ route('admin.assessments.components.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.assessments.components.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Pengaturan Penilaian</a>
+                            <a href="{{ route('admin.assessments.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.assessments.index') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Input Nilai Akademik</a>
+                            <a href="{{ route('admin.assessments.recap') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.assessments.recap') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Rekap Nilai Akademik</a>
+                            <a href="{{ route('admin.leger.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.leger.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Leger Nilai Kelas</a>
                             <p class="px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700/60">Penilaian Nonakademik</p>
-                            <a href="{{ route('admin.attitudes.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Sikap & Perilaku</a>
-                            <a href="{{ route('admin.attendances.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Kehadiran Siswa</a>
-                            <a href="{{ route('admin.activities.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Keaktifan Belajar</a>
-                            <a href="{{ route('admin.extracurriculars.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Ekstrakurikuler</a>
-                            <a href="{{ route('admin.achievements.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Prestasi Siswa</a>
-                            <a href="{{ route('admin.homeroom-notes.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Catatan Wali Kelas</a>
-                            <a href="{{ route('admin.non-academic-recap.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Rekap Nonakademik</a>
+                            <a href="{{ route('admin.attitudes.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.attitudes.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Sikap & Perilaku</a>
+                            <a href="{{ route('admin.attendances.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.attendances.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Kehadiran Siswa</a>
+                            <a href="{{ route('admin.activities.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.activities.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Keaktifan Belajar</a>
+                            <a href="{{ route('admin.extracurriculars.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.extracurriculars.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Ekstrakurikuler</a>
+                            <a href="{{ route('admin.achievements.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.achievements.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Prestasi Siswa</a>
+                            <a href="{{ route('admin.homeroom-notes.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.homeroom-notes.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Catatan Wali Kelas</a>
+                            <a href="{{ route('admin.non-academic-recap.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.non-academic-recap.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Rekap Nonakademik</a>
                             <p class="px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700/60">Penerbitan Rapor</p>
-                            <a href="{{ route('admin.report-drafts.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Pengelolaan Rapor</a>
+                            <a href="{{ route('admin.report-drafts.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.report-drafts.*') || request()->routeIs('admin.report-publications.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Pengelolaan Rapor</a>
                             <p class="px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700/60">Data Master</p>
-                            <a href="{{ route('admin.academic-years.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Tahun & Semester</a>
-                            <a href="{{ route('admin.school-classes.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Kelas</a>
-                            <a href="{{ route('admin.students.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Data Siswa</a>
-                            <a href="{{ route('admin.enrollments.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Penempatan Kelas</a>
-                            <a href="{{ route('admin.subjects.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Mata Pelajaran</a>
-                            <a href="{{ route('admin.subject-assignments.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Penugasan Mapel</a>
-                            <a href="{{ route('admin.guardians.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Akun Wali & Anak</a>
+                            <a href="{{ route('admin.academic-years.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.academic-years.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Tahun & Semester</a>
+                            <a href="{{ route('admin.school-classes.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.school-classes.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Kelas</a>
+                            <a href="{{ route('admin.students.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.students.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Data Siswa</a>
+                            <a href="{{ route('admin.enrollments.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.enrollments.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Penempatan Kelas</a>
+                            <a href="{{ route('admin.school-profile.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.school-profile.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Profil Madrasah</a>
+                            <a href="{{ route('admin.subjects.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.subjects.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Mata Pelajaran</a>
+                            <a href="{{ route('admin.subject-assignments.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.subject-assignments.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Penugasan Mapel</a>
+                            <a href="{{ route('admin.guardians.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('admin.guardians.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Akun Wali & Anak</a>
                             <p class="px-3 pt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700/60">Pemeliharaan</p>
-                            <a href="{{ route('admin.backup.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Pencadangan Sistem</a>
-                            <a href="{{ route('admin.system.status') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold hover:bg-emerald-50">Status Sistem</a>
+                            <a href="{{ route('admin.backup.index') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.backup.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Pencadangan Sistem</a>
+                            <a href="{{ route('admin.system.status') }}" class="block rounded-xl px-3 py-1.5 text-xs font-semibold {{ request()->routeIs('admin.system.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Status Sistem</a>
                         @else
-                            <a href="{{ route('wali.dashboard') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">Data Anak Saya</a>
-                            <a href="{{ route('wali.chatbot.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-emerald-50">🤖 Asisten RAPORTKU</a>
+                            <a href="{{ route('wali.dashboard') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('wali.dashboard') || request()->routeIs('wali.children.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">Data Anak Saya</a>
+                            <a href="{{ route('wali.chatbot.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('wali.chatbot.*') ? 'bg-emerald-100 text-emerald-950 font-bold' : 'hover:bg-emerald-50' }}">🤖 Asisten RAPORTKU</a>
                         @endif
                         <hr class="my-2 border-emerald-100">
                         <form method="POST" action="{{ route('logout') }}">

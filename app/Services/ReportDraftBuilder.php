@@ -6,7 +6,6 @@ use App\Models\Enrollment;
 use App\Models\HomeroomNote;
 use App\Models\HomeroomTeacherAssignment;
 use App\Models\ReportDraft;
-use App\Models\SchoolProfile;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Models\StudentAchievement;
@@ -34,7 +33,7 @@ class ReportDraftBuilder
 
         $assignments = SubjectAssignment::query()->where('semester_id', $semester->id)->where('school_class_id', $enrollment->school_class_id)->with('subject')->get();
         $results = StudentSubjectResult::query()->where('student_id', $student->id)->whereIn('subject_assignment_id', $assignments->pluck('id'))->get()->keyBy('subject_assignment_id');
-        $profile = SchoolProfile::query()->first();
+        $profile = app(ReferenceDataCache::class)->schoolProfile();
         $teacher = HomeroomTeacherAssignment::query()->where('semester_id', $semester->id)->where('school_class_id', $enrollment->school_class_id)->first();
         $attendances = StudentAttendance::query()->where('student_id', $student->id)->where('semester_id', $semester->id)->get();
 

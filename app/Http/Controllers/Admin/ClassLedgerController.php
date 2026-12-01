@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Services\ClassLedgerService;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -13,25 +14,25 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ClassLedgerController extends Controller
 {
-    public function index(Request $request, ClassLedgerService $service): View
+    public function index(Request $request, ClassLedgerService $service, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
         $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
         $selectedClassId = $request->query('school_class_id');
         $sortByRank = $request->boolean('sort_by_rank', false);
         $showRanking = $request->boolean('show_ranking', true);
 
-        $semesters = Semester::query()->with('academicYear')->orderByDesc('id')->get();
+        $semesters = $cache->semesters();
         $selectedSemester = $selectedSemesterId
-            ? Semester::query()->with('academicYear')->find($selectedSemesterId)
+            ? ($semesters->firstWhere('id', (int) $selectedSemesterId) ?? Semester::query()->with('academicYear')->find($selectedSemesterId))
             : $activeSemester;
 
         $availableClasses = $selectedSemester
-            ? SchoolClass::query()->where('academic_year_id', $selectedSemester->academic_year_id)->orderBy('grade_level')->orderBy('name')->get()
+            ? $cache->classesForAcademicYear($selectedSemester->academic_year_id)
             : collect();
 
         $selectedClass = $selectedClassId
-            ? SchoolClass::query()->find($selectedClassId)
+            ? ($availableClasses->firstWhere('id', (int) $selectedClassId) ?? SchoolClass::query()->find($selectedClassId))
             : $availableClasses->first();
 
         $ledgerData = null;

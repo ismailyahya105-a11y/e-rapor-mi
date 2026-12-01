@@ -37,7 +37,7 @@ class GuardianController extends Controller
         $allStudents = Student::query()
             ->where('status', 'aktif')
             ->orderBy('name')
-            ->get();
+            ->get(['id', 'name', 'nis']);
 
         return view('admin.guardians.index', [
             'guardians' => $guardians,

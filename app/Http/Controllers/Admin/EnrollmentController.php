@@ -7,6 +7,7 @@ use App\Models\Enrollment;
 use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Student;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -14,21 +15,21 @@ use Illuminate\View\View;
 
 class EnrollmentController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
         $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
         $selectedClassId = $request->query('school_class_id');
         $search = $request->query('q');
 
-        $semesters = Semester::query()->with('academicYear')->orderBy('id', 'desc')->get();
+        $semesters = $cache->semesters();
 
         $selectedSemester = $selectedSemesterId
-            ? Semester::query()->with('academicYear')->find($selectedSemesterId)
+            ? ($semesters->firstWhere('id', (int) $selectedSemesterId) ?? Semester::query()->with('academicYear')->find($selectedSemesterId))
             : $activeSemester;
 
         $availableClasses = $selectedSemester
-            ? SchoolClass::query()->where('academic_year_id', $selectedSemester->academic_year_id)->orderBy('grade_level')->orderBy('name')->get()
+            ? $cache->classesForAcademicYear($selectedSemester->academic_year_id)
             : collect();
 
         $enrollments = Enrollment::query()
@@ -48,18 +49,19 @@ class EnrollmentController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // Ambil siswa aktif yang belum ditempatkan pada semester yang dipilih
+        // Ambil siswa aktif yang belum ditempatkan pada semester yang dipilih (kolom minimal)
         $unplacedStudents = collect();
         if ($selectedSemester) {
-            $placedStudentIds = Enrollment::query()
-                ->where('semester_id', $selectedSemester->id)
-                ->pluck('student_id');
-
             $unplacedStudents = Student::query()
                 ->where('status', 'aktif')
-                ->whereNotIn('id', $placedStudentIds)
+                ->whereNotExists(function ($query) use ($selectedSemester): void {
+                    $query->selectRaw('1')
+                        ->from('enrollments')
+                        ->whereColumn('enrollments.student_id', 'students.id')
+                        ->where('enrollments.semester_id', $selectedSemester->id);
+                })
                 ->orderBy('name')
-                ->get();
+                ->get(['id', 'name', 'nis']);
         }
 
         return view('admin.enrollments.index', [

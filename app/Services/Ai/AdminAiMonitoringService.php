@@ -16,18 +16,24 @@ class AdminAiMonitoringService
      */
     public function getMonitoringStats(): array
     {
-        $today = now()->toDateString();
+        $todayStart = now()->startOfDay();
+        $todayEnd = now()->endOfDay();
 
-        $totalToday = AiMessage::query()
-            ->whereDate('created_at', $today)
-            ->count();
+        $msgAgg = AiMessage::query()
+            ->selectRaw(
+                'SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as today_count, '
+                .'SUM(CASE WHEN error_code IS NOT NULL THEN 1 ELSE 0 END) as failed_count, '
+                .'AVG(response_time_ms) as avg_ms',
+                [$todayStart, $todayEnd]
+            )
+            ->first();
+
+        $totalToday = (int) ($msgAgg->today_count ?? 0);
+        $failedCount = (int) ($msgAgg->failed_count ?? 0);
+        $avgResponseTime = (int) round($msgAgg->avg_ms ?? 0);
 
         $totalConversationsToday = AiConversation::query()
-            ->whereDate('created_at', $today)
-            ->count();
-
-        $failedCount = AiMessage::query()
-            ->whereNotNull('error_code')
+            ->whereBetween('created_at', [$todayStart, $todayEnd])
             ->count();
 
         $noDataCount = AiMessage::query()
@@ -39,11 +45,7 @@ class AdminAiMonitoringService
             })
             ->count();
 
-        $avgResponseTime = (int) round(AiMessage::query()
-            ->whereNotNull('response_time_ms')
-            ->avg('response_time_ms') ?? 0);
-
-        $latestMessage = AiMessage::query()->latest()->first();
+        $latestMessage = AiMessage::query()->latest('id')->first(['id', 'created_at']);
 
         return [
             'is_enabled' => (bool) config('ai.enabled', false) && ! empty(config('ai.api_key')),

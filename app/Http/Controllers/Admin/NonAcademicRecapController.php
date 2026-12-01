@@ -14,29 +14,30 @@ use App\Models\StudentAttendance;
 use App\Models\StudentAttitudeRating;
 use App\Models\StudentAttitudeSummary;
 use App\Models\StudentExtracurricular;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class NonAcademicRecapController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
         $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
         $selectedClassId = $request->query('school_class_id');
         $search = $request->query('q');
 
-        $semesters = Semester::query()->with('academicYear')->orderBy('id', 'desc')->get();
+        $semesters = $cache->semesters();
         $selectedSemester = $selectedSemesterId
-            ? Semester::query()->with('academicYear')->find($selectedSemesterId)
+            ? ($semesters->firstWhere('id', (int) $selectedSemesterId) ?? Semester::query()->with('academicYear')->find($selectedSemesterId))
             : $activeSemester;
 
         $availableClasses = $selectedSemester
-            ? SchoolClass::query()->where('academic_year_id', $selectedSemester->academic_year_id)->orderBy('grade_level')->orderBy('name')->get()
+            ? $cache->classesForAcademicYear($selectedSemester->academic_year_id)
             : collect();
 
         $selectedClass = $selectedClassId
-            ? SchoolClass::query()->find($selectedClassId)
+            ? ($availableClasses->firstWhere('id', (int) $selectedClassId) ?? SchoolClass::query()->find($selectedClassId))
             : $availableClasses->first();
 
         $students = collect();
@@ -58,70 +59,83 @@ class NonAcademicRecapController extends Controller
             $students = $enrollmentsQuery->get()->pluck('student')->sortBy('name');
             $studentIds = $students->pluck('id');
 
-            // Ambil semua data nonakademik siswa
-            $attendancesGrouped = StudentAttendance::query()
-                ->where('semester_id', $selectedSemester->id)
-                ->whereIn('student_id', $studentIds)
-                ->get()
-                ->groupBy('student_id');
+            if ($studentIds->isNotEmpty()) {
+                // Ambil rekap kehadiran secara agregasi SQL (tanpa memuat seluruh log harian ke PHP)
+                $attendanceRows = StudentAttendance::query()
+                    ->where('semester_id', $selectedSemester->id)
+                    ->whereIn('student_id', $studentIds)
+                    ->selectRaw('student_id, status, COUNT(*) as total')
+                    ->groupBy('student_id', 'status')
+                    ->get();
 
-            $attitudeRatingsGrouped = StudentAttitudeRating::query()
-                ->where('semester_id', $selectedSemester->id)
-                ->whereIn('student_id', $studentIds)
-                ->with('aspect')
-                ->get()
-                ->groupBy('student_id');
+                $attendanceCountsByStudent = [];
+                foreach ($attendanceRows as $row) {
+                    $attendanceCountsByStudent[$row->student_id][$row->status] = (int) $row->total;
+                }
 
-            $activitiesCount = StudentActivity::query()
-                ->where('semester_id', $selectedSemester->id)
-                ->whereIn('student_id', $studentIds)
-                ->selectRaw('student_id, count(*) as total')
-                ->groupBy('student_id')
-                ->pluck('total', 'student_id');
+                $attitudeRatingsGrouped = StudentAttitudeRating::query()
+                    ->where('semester_id', $selectedSemester->id)
+                    ->whereIn('student_id', $studentIds)
+                    ->with('aspect')
+                    ->get()
+                    ->groupBy('student_id');
 
-            $extracurricularsGrouped = StudentExtracurricular::query()
-                ->where('semester_id', $selectedSemester->id)
-                ->whereIn('student_id', $studentIds)
-                ->with('extracurricular')
-                ->get()
-                ->groupBy('student_id');
+                $activitiesCount = StudentActivity::query()
+                    ->where('semester_id', $selectedSemester->id)
+                    ->whereIn('student_id', $studentIds)
+                    ->selectRaw('student_id, count(*) as total')
+                    ->groupBy('student_id')
+                    ->pluck('total', 'student_id');
 
-            $achievementsCount = StudentAchievement::query()
-                ->where('semester_id', $selectedSemester->id)
-                ->whereIn('student_id', $studentIds)
-                ->selectRaw('student_id, count(*) as total')
-                ->groupBy('student_id')
-                ->pluck('total', 'student_id');
+                $extracurricularsGrouped = StudentExtracurricular::query()
+                    ->where('semester_id', $selectedSemester->id)
+                    ->whereIn('student_id', $studentIds)
+                    ->with('extracurricular')
+                    ->get()
+                    ->groupBy('student_id');
 
-            $homeroomNotes = HomeroomNote::query()
-                ->where('semester_id', $selectedSemester->id)
-                ->whereIn('student_id', $studentIds)
-                ->get()
-                ->keyBy('student_id');
+                $achievementsCount = StudentAchievement::query()
+                    ->where('semester_id', $selectedSemester->id)
+                    ->whereIn('student_id', $studentIds)
+                    ->selectRaw('student_id, count(*) as total')
+                    ->groupBy('student_id')
+                    ->pluck('total', 'student_id');
 
-            foreach ($students as $student) {
-                $studentAtt = $attendancesGrouped->get($student->id, collect());
-                $studentRatings = $attitudeRatingsGrouped->get($student->id, collect());
-                $studentExtras = $extracurricularsGrouped->get($student->id, collect());
-                $hasNote = $homeroomNotes->has($student->id);
+                $homeroomNotes = HomeroomNote::query()
+                    ->where('semester_id', $selectedSemester->id)
+                    ->whereIn('student_id', $studentIds)
+                    ->get()
+                    ->keyBy('student_id');
 
-                $recapList->push([
-                    'student' => $student,
-                    'attendance' => [
-                        'has_data' => $studentAtt->isNotEmpty(),
-                        'hadir' => $studentAtt->where('status', 'Hadir')->count(),
-                        'sakit' => $studentAtt->where('status', 'Sakit')->count(),
-                        'izin' => $studentAtt->where('status', 'Izin')->count(),
-                        'alpa' => $studentAtt->where('status', 'Alpa')->count(),
-                    ],
-                    'attitude_count' => $studentRatings->count(),
-                    'attitude_sample' => $studentRatings->take(3),
-                    'activities_count' => $activitiesCount->get($student->id, 0),
-                    'extras' => $studentExtras,
-                    'achievements_count' => $achievementsCount->get($student->id, 0),
-                    'has_homeroom_note' => $hasNote,
-                    'homeroom_note' => $homeroomNotes->get($student->id),
-                ]);
+                foreach ($students as $student) {
+                    $counts = $attendanceCountsByStudent[$student->id] ?? [];
+                    $hadir = $counts['Hadir'] ?? 0;
+                    $sakit = $counts['Sakit'] ?? 0;
+                    $izin = $counts['Izin'] ?? 0;
+                    $alpa = $counts['Alpa'] ?? 0;
+
+                    $studentRatings = $attitudeRatingsGrouped->get($student->id, collect());
+                    $studentExtras = $extracurricularsGrouped->get($student->id, collect());
+                    $hasNote = $homeroomNotes->has($student->id);
+
+                    $recapList->push([
+                        'student' => $student,
+                        'attendance' => [
+                            'has_data' => ($hadir + $sakit + $izin + $alpa) > 0,
+                            'hadir' => $hadir,
+                            'sakit' => $sakit,
+                            'izin' => $izin,
+                            'alpa' => $alpa,
+                        ],
+                        'attitude_count' => $studentRatings->count(),
+                        'attitude_sample' => $studentRatings->take(3),
+                        'activities_count' => $activitiesCount->get($student->id, 0),
+                        'extras' => $studentExtras,
+                        'achievements_count' => $achievementsCount->get($student->id, 0),
+                        'has_homeroom_note' => $hasNote,
+                        'homeroom_note' => $homeroomNotes->get($student->id),
+                    ]);
+                }
             }
         }
 
@@ -136,14 +150,14 @@ class NonAcademicRecapController extends Controller
         ]);
     }
 
-    public function show(Request $request, Student $student): View
+    public function show(Request $request, Student $student, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
         $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
 
-        $semesters = Semester::query()->with('academicYear')->orderBy('id', 'desc')->get();
+        $semesters = $cache->semesters();
         $selectedSemester = $selectedSemesterId
-            ? Semester::query()->with('academicYear')->find($selectedSemesterId)
+            ? ($semesters->firstWhere('id', (int) $selectedSemesterId) ?? Semester::query()->with('academicYear')->find($selectedSemesterId))
             : $activeSemester;
 
         $enrollment = Enrollment::query()

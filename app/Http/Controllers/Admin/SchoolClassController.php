@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AcademicYear;
 use App\Models\SchoolClass;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,13 +12,13 @@ use Illuminate\View\View;
 
 class SchoolClassController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
         $search = $request->query('q');
         $academicYearId = $request->query('academic_year_id');
         $gradeLevel = $request->query('grade_level');
 
-        $activeYear = AcademicYear::query()->where('is_active', true)->first();
+        $activeYear = $cache->activeAcademicYear();
 
         $classes = SchoolClass::query()
             ->with(['academicYear'])
@@ -41,7 +41,7 @@ class SchoolClassController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $academicYears = AcademicYear::query()->orderBy('name', 'desc')->get();
+        $academicYears = $cache->academicYears();
 
         return view('admin.school-classes.index', [
             'classes' => $classes,

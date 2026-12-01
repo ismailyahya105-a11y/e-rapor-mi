@@ -29,6 +29,9 @@ vendor
 .git
 .github
 tests
+kit
+docs
+public/images/screenshots
 phpunit.xml
 .editorconfig
 .gitattributes

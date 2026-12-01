@@ -7,6 +7,7 @@ use App\Models\Enrollment;
 use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\StudentAttendance;
+use App\Services\ReferenceDataCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,25 +15,25 @@ use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ReferenceDataCache $cache): View
     {
-        $activeSemester = Semester::query()->where('is_active', true)->with('academicYear')->first();
+        $activeSemester = $cache->activeSemester();
         $selectedSemesterId = $request->query('semester_id', $activeSemester?->id);
         $selectedClassId = $request->query('school_class_id');
         $selectedDate = $request->query('date', date('Y-m-d'));
         $tab = $request->query('tab', 'daily'); // 'daily' or 'recap'
 
-        $semesters = Semester::query()->with('academicYear')->orderBy('id', 'desc')->get();
+        $semesters = $cache->semesters();
         $selectedSemester = $selectedSemesterId
-            ? Semester::query()->with('academicYear')->find($selectedSemesterId)
+            ? ($semesters->firstWhere('id', (int) $selectedSemesterId) ?? Semester::query()->with('academicYear')->find($selectedSemesterId))
             : $activeSemester;
 
         $availableClasses = $selectedSemester
-            ? SchoolClass::query()->where('academic_year_id', $selectedSemester->academic_year_id)->orderBy('grade_level')->orderBy('name')->get()
+            ? $cache->classesForAcademicYear($selectedSemester->academic_year_id)
             : collect();
 
         $selectedClass = $selectedClassId
-            ? SchoolClass::query()->find($selectedClassId)
+            ? ($availableClasses->firstWhere('id', (int) $selectedClassId) ?? SchoolClass::query()->find($selectedClassId))
             : $availableClasses->first();
 
         $students = collect();
@@ -54,7 +55,7 @@ class AttendanceController extends Controller
                 ->where('semester_id', $selectedSemester->id)
                 ->where('school_class_id', $selectedClass->id)
                 ->whereDate('date', $selectedDate)
-                ->get();
+                ->get(['student_id', 'status', 'notes']);
 
             foreach ($attendancesToday as $att) {
                 $dailyRecords[$att->student_id] = [
@@ -63,27 +64,40 @@ class AttendanceController extends Controller
                 ];
             }
 
-            // Hitung rekap semester sebenarnya dari database
-            $allClassAttendances = StudentAttendance::query()
+            // Hitung rekap semester dengan agregasi SQL langsung agar hemat memori dan bandwidth
+            $totalRecordedDays = (int) StudentAttendance::query()
                 ->where('semester_id', $selectedSemester->id)
                 ->where('school_class_id', $selectedClass->id)
+                ->distinct('date')
+                ->count('date');
+
+            $aggregated = StudentAttendance::query()
+                ->where('semester_id', $selectedSemester->id)
+                ->where('school_class_id', $selectedClass->id)
+                ->selectRaw('student_id, status, COUNT(*) as total')
+                ->groupBy('student_id', 'status')
                 ->get();
 
-            $totalRecordedDays = $allClassAttendances->pluck('date')->unique()->count();
-
-            $grouped = $allClassAttendances->groupBy('student_id');
+            $statusCountsByStudent = [];
+            foreach ($aggregated as $row) {
+                $statusCountsByStudent[$row->student_id][$row->status] = (int) $row->total;
+            }
 
             foreach ($students as $student) {
-                $studentRecords = $grouped->get($student->id, collect());
-                $hasData = $studentRecords->isNotEmpty();
+                $counts = $statusCountsByStudent[$student->id] ?? [];
+                $hadir = $counts['Hadir'] ?? 0;
+                $sakit = $counts['Sakit'] ?? 0;
+                $izin = $counts['Izin'] ?? 0;
+                $alpa = $counts['Alpa'] ?? 0;
+                $total = $hadir + $sakit + $izin + $alpa;
 
                 $semesterRecap[$student->id] = [
-                    'has_data' => $hasData,
-                    'hadir' => $studentRecords->where('status', 'Hadir')->count(),
-                    'sakit' => $studentRecords->where('status', 'Sakit')->count(),
-                    'izin' => $studentRecords->where('status', 'Izin')->count(),
-                    'alpa' => $studentRecords->where('status', 'Alpa')->count(),
-                    'total' => $studentRecords->count(),
+                    'has_data' => $total > 0,
+                    'hadir' => $hadir,
+                    'sakit' => $sakit,
+                    'izin' => $izin,
+                    'alpa' => $alpa,
+                    'total' => $total,
                 ];
             }
         }
